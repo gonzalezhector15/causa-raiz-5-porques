@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<!--
+  Causa raíz 5 porqués · Prototipo v0.1
+  © 2026 Ingeniero Héctor González Centeno. Todos los derechos reservados.
+  Licencia: uso gratuito, personal o dentro de la empresa del usuario.
+  Prohibido vender, redistribuir versiones modificadas o presentarla como obra propia sin autorización escrita del autor.
+-->
+<html lang="es">
+<head>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#e3120b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Causa raíz">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Causa raíz 5 porqués · Prototipo v0.1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#10191e);--ink:light-dark(#121212,#eef2f4);--mut:light-dark(#4a5560,#a9b6bf);--red:light-dark(#e3120b,#ff5a4e);--sl:light-dark(#2e6f8e,#7fb9d6);--pan:light-dark(#e3ecf0,#17252d);--line:light-dark(#c9d6dd,#2b3c46);--warn:light-dark(#fff1e6,#3a2416);--ok:light-dark(#e6f3ec,#14302a);--okink:light-dark(#1e6b45,#7fd1a6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom)}
+header.top{display:flex;align-items:center;gap:10px;padding:10px 16px;background:var(--red);color:#fff}
+header.top .tag{font:600 12px Inter,sans-serif;border:1px solid #fff;border-radius:10px;padding:2px 8px}
+header.top b{font:600 18px/1.1 "Source Serif 4",Georgia,serif;flex:1}
+main{max-width:720px;margin:0 auto;padding:0 16px 120px}
+h1{font:600 34px/1.05 "Source Serif 4",Georgia,serif;margin:22px 0 6px}
+h2{font:600 24px/1.1 "Source Serif 4",Georgia,serif;margin:22px 0 8px}
+p{margin:6px 0 12px}.mut{color:var(--mut);font-size:14px}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;overflow-x:auto;gap:4px;padding:8px 0;scroll-snap-type:x mandatory}
+nav button{flex:none;scroll-snap-align:start;border:0;background:none;color:var(--mut);font:500 14px Inter,sans-serif;padding:10px 12px;border-radius:22px;min-height:44px;cursor:pointer}
+nav button.on{background:var(--ink);color:var(--bg)}
+nav button.done{color:var(--sl)}
+label{display:block;font-weight:600;font-size:14px;margin:14px 0 4px}
+label small{font-weight:400;color:var(--mut)}
+input,textarea,select{width:100%;font:16px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:11px 12px;min-height:44px}
+textarea{min-height:76px;resize:vertical}
+input:focus,textarea:focus,select:focus,button:focus-visible{outline:3px solid var(--sl);outline-offset:1px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:0 12px}
+.card{background:var(--pan);border-radius:14px;padding:14px 14px 16px;margin:12px 0}
+.card h3{margin:0;font:600 13px Inter,sans-serif;color:var(--red)}
+.q{font:600 18px/1.3 "Source Serif 4",Georgia,serif;margin:4px 0 2px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:10px 16px;border-radius:22px;border:1.5px solid var(--ink);background:none;color:var(--ink);font:600 15px Inter,sans-serif;cursor:pointer}
+.btn.p{background:var(--red);border-color:var(--red);color:#fff}
+.btn.s{border-color:var(--sl);color:var(--sl)}
+.btn:disabled{opacity:.5}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.warn{background:var(--warn);border-left:4px solid var(--red);padding:10px 12px;border-radius:8px;font-size:14px;margin:8px 0}
+.good{background:var(--ok);color:var(--okink);border-left:4px solid var(--okink);padding:10px 12px;border-radius:8px;font-size:14px;margin:8px 0}
+.chk{display:flex;gap:12px;align-items:flex-start;font-weight:400;font-size:15px;margin:10px 0;cursor:pointer}
+.chk input{width:24px;height:24px;min-height:0;flex:none;margin-top:1px;accent-color:var(--red)}
+.chain{border-left:3px solid var(--sl);padding-left:12px;margin:10px 0}
+.chain div{margin:6px 0}
+.sug{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0;background:var(--bg)}
+.sug b{display:block}
+pre{white-space:pre-wrap;background:var(--pan);border-radius:12px;padding:14px;font:13.5px/1.5 ui-monospace,Menlo,Consolas,monospace;overflow-x:auto}
+.foot{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom));display:flex;justify-content:space-between;gap:8px;z-index:6}
+.foot .btn{flex:1;max-width:340px}
+.hist{display:flex;justify-content:space-between;gap:8px;align-items:center;border-bottom:1px solid var(--line);padding:10px 0}
+footer.lic{max-width:720px;margin:24px auto 0;padding:0 16px;font-size:13px;color:var(--mut)}
+.pill{font-size:12px;padding:2px 8px;border-radius:10px;background:var(--pan);color:var(--mut)}
+@media(prefers-reduced-motion:no-preference){nav button{transition:background .15s}}
+</style>
+</head>
+<body>
+<header class="top"><b>Causa raíz · 5 porqués</b><span class="tag">Prototipo v0.1</span></header>
+<main>
+<nav id="nav" aria-label="Pasos"></nav>
+<div id="view"></div>
+<footer class="lic"><p id="copy-line"></p><details><summary>Licencia de uso</summary><p>Uso gratuito, personal o dentro de la empresa del usuario. Prohibido vender, redistribuir versiones modificadas o presentar esta aplicación como obra propia sin autorización escrita del autor. Prototipo en desarrollo: se entrega tal cual, sin garantías. No reemplaza la inspección en terreno, el juicio del especialista ni los procedimientos de seguridad de la planta.</p></details></footer>
+</main>
+<div class="foot"><button class="btn" id="prev">Atrás</button><button class="btn p" id="next">Siguiente</button></div>
+<script>
+{
+const AUTOR='Ingeniero Héctor González Centeno',VER='v0.1';
+const STEPS=['Encuadre','Método','Porqués','Validación','Acciones','Informe'];
+const SHALLOW=/(error (del|de) (operador|operario|t[eé]cnico|mantenedor)|error humano|falla humana|descuido|negligencia|falta de mantenimiento|mala calidad|desgaste normal|mala suerte|no sigui[oó] (el )?procedimiento)/i;
+const ESTADOS=['Por verificar','Confirmado','Descartado'];
+const blank=()=>({id:Date.now().toString(36),created:new Date().toLocaleDateString('es-CL'),step:0,
+ f:{tag:'',area:'',problema:'',sintoma:'',cuando:'',consecuencia:'',criticidad:'B',modo:'',historial:'',cambios:'',contencion:'',equipo:''},
+ esc:{critA:false,repite:false,varias:false},
+ whys:[{causa:'',evidencia:'',estado:'Por verificar'}],
+ pruebas:[false,false,false],
+ acciones:[{tipo:'Contención',accion:'',resp:'',plazo:'',ind:''},{tipo:'Correctiva',accion:'',resp:'',plazo:'',ind:''},{tipo:'Preventiva',accion:'',resp:'',plazo:'',ind:''}],
+ eficacia:{ind:'',meta:'',fecha:''},leccion:''});
+const EJEMPLO=()=>({...blank(),
+ f:{tag:'P-201',area:'Planta de agua, sistema de impulsión',problema:'Bomba P-201 detenida por alta vibración en rodamiento lado acople; tercera falla igual en 12 meses',sintoma:'Vibración alta y temperatura alta en caja de rodamiento lado acople, ruido',cuando:'18-dic, 03:40',consecuencia:'6 h de detención; operó la bomba de respaldo',criticidad:'B',modo:'Vibración anormal',historial:'3 OT correctivas en 12 meses por el mismo rodamiento',cambios:'Ninguno informado',contencion:'Cambio a bomba de respaldo, cambio de rodamiento, vibraciones semanales',equipo:'Planificador, supervisor mecánico, ingeniero de confiabilidad'},
+ whys:[
+ {causa:'Rodamiento lado acople dañado',evidencia:'Espectro con frecuencia de defecto de pista externa; pista descascarada al desarmar',estado:'Confirmado'},
+ {causa:'Lubricación deficiente',evidencia:'Grasa escasa y endurecida; alineación láser y caudal dentro de rango (descartados)',estado:'Confirmado'},
+ {causa:'El plan de reengrase tenía un intervalo más largo que el indicado por el fabricante',evidencia:'Comparación del plan del CMMS con el manual del fabricante',estado:'Confirmado'},
+ {causa:'El plan se cargó copiando una plantilla genérica de bombas al dar de alta el equipo',evidencia:'Historial de creación del plan en el CMMS',estado:'Confirmado'},
+ {causa:'El procedimiento de alta de equipos no exige revisar el plan contra el manual del fabricante',evidencia:'Procedimiento vigente sin ese paso',estado:'Confirmado'}],
+ pruebas:[true,true,true],
+ acciones:[{tipo:'Contención',accion:'Bomba de respaldo en servicio y vibraciones semanales',resp:'Supervisor mecánico',plazo:'Inmediato',ind:'Medición semanal registrada'},
+ {tipo:'Correctiva',accion:'Corregir el plan de lubricación de P-201 según el manual',resp:'Planificador',plazo:'15 días',ind:'Plan actualizado en el CMMS'},
+ {tipo:'Correctiva',accion:'Agregar al procedimiento de alta la revisión del plan contra el manual',resp:'Jefe de mantenimiento',plazo:'30 días',ind:'Procedimiento aprobado'},
+ {tipo:'Preventiva',accion:'Revisar los planes de lubricación de todas las bombas creadas con la misma plantilla',resp:'Ingeniero de confiabilidad',plazo:'60 días',ind:'100 % de planes revisados'}],
+ eficacia:{ind:'Fallas de rodamiento por lubricación en P-201',meta:'Cero en 12 meses',fecha:'Revisión a los 6 meses'},
+ leccion:'Una plantilla genérica en el CMMS repite el mismo error en muchos equipos; revisar todas las bombas cargadas con ella.'});
+
+let S=blank(),downloads=null,saveT=0;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+function persist(){clearTimeout(saveT);saveT=setTimeout(()=>ls.set('rca5w.actual',S),300)}
+function getP(o,p){return p.split('.').reduce((a,k)=>a?.[k],o)}
+function setP(o,p,v){const ks=p.split('.');const l=ks.pop();ks.reduce((a,k)=>a[k],o)[l]=v}
+const fld=(k,lab,opt={})=>{const v=getP(S,k)??'';const id='i-'+k.replace(/\./g,'-');const h=opt.hint?` <small>${opt.hint}</small>`:'';
+ if(opt.sel)return `<label for="${id}">${lab}${h}</label><select id="${id}" data-k="${k}">${opt.sel.map(o=>`<option${o===v?' selected':''}>${esc(o)}</option>`).join('')}</select>`;
+ if(opt.area)return `<label for="${id}">${lab}${h}</label><textarea id="${id}" data-k="${k}" placeholder="${esc(opt.ph||'')}">${esc(v)}</textarea>`;
+ return `<label for="${id}">${lab}${h}</label><input id="${id}" data-k="${k}" value="${esc(v)}" placeholder="${esc(opt.ph||'')}">`};
+const chk=(k,txt)=>`<label class="chk"><input type="checkbox" data-k="${k}"${getP(S,k)?' checked':''}><span>${txt}</span></label>`;
+
+function needEsc(){return S.esc.critA||S.esc.repite||S.esc.varias||S.f.criticidad==='A'}
+function question(i){if(i===0)return 'Por qué ocurrió: '+(S.f.problema||'el problema')+'?';const c=S.whys[i-1].causa;return 'Por qué: '+(c||'(completa el nivel anterior)')+'?'}
+
+const V=[
+()=>`<h1>Encuadre del problema</h1><p class="mut">Describe lo que se vio, no lo que se supone. Con los cinco primeros campos ya puedes avanzar.</p>
+<div class="card">${fld('f.problema','Problema',{area:1,ph:'Qué, dónde, cuándo, cuánto',hint:'una frase'})}${fld('f.sintoma','Síntoma observado',{area:1,ph:'Vibración, ruido, temperatura, fuga…'})}
+<div class="row">${fld('f.tag','Equipo (TAG)',{ph:'P-201'})}${fld('f.area','Área o sistema',{ph:'Planta de agua'})}</div>
+<div class="row">${fld('f.cuando','Cuándo ocurrió',{ph:'Fecha, hora, turno'})}${fld('f.consecuencia','Consecuencia',{ph:'Horas de detención, costo'})}</div></div>
+<h2>Contexto opcional</h2><div class="card"><div class="row">${fld('f.criticidad','Criticidad',{sel:['A','B','C']})}${fld('f.modo','Modo de falla',{hint:'ISO 14224',ph:'Vibración anormal, fuga…'})}</div>
+${fld('f.historial','Historial de fallas y OT',{area:1})}${fld('f.cambios','Cambios recientes',{area:1,ph:'Proveedor, lubricante, procedimiento, operación'})}
+${fld('f.contencion','Contención inmediata',{area:1,ph:'Qué se hizo para seguir operando'})}${fld('f.equipo','Equipo de análisis',{ph:'Quiénes participan'})}</div>
+<div class="bar"><button class="btn s" id="ej">Cargar ejemplo</button><button class="btn" id="nuevo">Nuevo análisis</button></div>
+<p class="mut">Si hay personas expuestas a energía, presión, temperatura o químicos, aplica primero el bloqueo y los permisos de trabajo de la planta.</p>`,
+()=>`<h1>¿5 porqués o algo más?</h1><p class="mut">Los 5 porqués sirven para fallas con una cadena causal clara. Marca lo que aplique.</p>
+<div class="card">${chk('esc.critA','El equipo es de criticidad A o la consecuencia fue grave')}${chk('esc.repite','La falla se repitió pese a acciones anteriores')}${chk('esc.varias','Hay varias causas posibles que compiten, sin una línea clara')}</div>
+<div id="escmsg">${escMsg()}</div>`,
+()=>`<h1>Cadena de porqués</h1><p class="mut">Un porqué por nivel. Ningún nivel queda confirmado sin evidencia. Cinco es una guía, no una regla.</p>
+${S.whys.map((w,i)=>`<div class="card"><h3>Porqué ${i+1}</h3><div class="q" id="q${i}">¿${esc(question(i))}</div>
+${fld(`whys.${i}.causa`,'Causa',{area:1})}<div id="w${i}">${shallow(w.causa)}</div>
+${fld(`whys.${i}.evidencia`,'Evidencia',{area:1,ph:'Medición, inspección, registro, OT, entrevista'})}${fld(`whys.${i}.estado`,'Estado',{sel:ESTADOS})}</div>`).join('')}
+<div class="bar"><button class="btn" id="add">Agregar porqué</button>${S.whys.length>1?'<button class="btn" id="del">Quitar el último</button>':''}</div>
+<div id="ai"><h2>Ideas para el siguiente porqué</h2><p class="mut">Causas típicas del catálogo de mantenimiento, según el equipo y lo que llevas escrito. Tú decides cuál verificar.</p><button class="btn s" id="sug">Ver ideas</button><div id="sugs"></div></div>
+${S.whys.length>=3?'<p class="mut">¿La última causa ya cumple el criterio de parada? Revísalo en Validación.</p>':''}`,
+()=>{const ws=S.whys.filter(w=>w.causa.trim());const last=ws.at(-1);
+return `<h1>Validación de la causa raíz</h1>
+${last?`<div class="card"><h3>Causa raíz propuesta</h3><div class="q">${esc(last.causa)}</div></div>${shallow(last.causa)}`:'<div class="warn">Aún no hay causas en la cadena.</div>'}
+<h2>Criterio de parada</h2><div class="card">${chk('pruebas.0','Está bajo control de la organización: se puede cambiar un plan, procedimiento, diseño o especificación')}
+${chk('pruebas.1','Si se elimina, la falla no se repite o su probabilidad baja claramente, aquí y en equipos similares')}
+${chk('pruebas.2','Un porqué más saldría del alcance razonable o no aportaría una acción nueva')}</div><div id="pmsg">${pMsg()}</div>
+${ws.length?`<h2>Lectura al revés</h2><p class="mut">Si cada paso suena lógico con "por lo tanto", la cadena se sostiene.</p><div class="chain">${ws.slice().reverse().map((w,i)=>`<div>${i?'Por lo tanto, ':''}${esc(w.causa)}${w.estado!=='Confirmado'?` <span class="pill">${esc(w.estado.toLowerCase())}</span>`:''}</div>`).join('')}<div>Por lo tanto, ${esc(S.f.problema||'ocurrió el problema')}</div></div>`:''}`},
+()=>`<h1>Acciones</h1><p class="mut">Cada acción necesita responsable, plazo e indicador. La correctiva ataca la causa raíz; la preventiva, los equipos similares.</p>
+${S.acciones.map((a,i)=>`<div class="card"><div class="row">${fld(`acciones.${i}.tipo`,'Tipo',{sel:['Contención','Correctiva','Preventiva']})}${fld(`acciones.${i}.plazo`,'Plazo',{ph:'30 días'})}</div>
+${fld(`acciones.${i}.accion`,'Acción',{area:1})}<div class="row">${fld(`acciones.${i}.resp`,'Responsable')}${fld(`acciones.${i}.ind`,'Indicador',{ph:'Cómo sabrás que se hizo'})}</div></div>`).join('')}
+<div class="bar"><button class="btn" id="adda">Agregar acción</button>${S.acciones.length>1?'<button class="btn" id="dela">Quitar la última</button>':''}</div>
+<h2>Verificación de eficacia</h2><div class="card">${fld('eficacia.ind','Indicador',{ph:'Fallas del mismo modo en el equipo'})}<div class="row">${fld('eficacia.meta','Meta',{ph:'Cero en 12 meses'})}${fld('eficacia.fecha','Fecha de revisión')}</div></div>
+<h2>Lección aprendida</h2><div class="card">${fld('leccion','Qué otros equipos revisar y qué documento cambia',{area:1})}</div>`,
+()=>`<h1>Informe</h1><p class="mut">Listo para pegar en la OT, en un correo o en tu registro de acción correctiva.</p>
+<div class="bar"><button class="btn p" id="copy">Copiar informe</button><button class="btn" id="dl">Descargar .txt</button><button class="btn s" id="save">Guardar en historial</button></div><div id="msg" class="mut" aria-live="polite"></div>
+<pre id="rep">${esc(report())}</pre>
+<h2>Historial en este teléfono</h2><div id="hist">${hist()}</div>`
+];
+
+function shallow(t){return t&&SHALLOW.test(t)?'<div class="warn">Esto no es una causa raíz. Pregunta por el sistema: ¿había procedimiento claro?, ¿se capacitó y verificó?, ¿el diseño o la herramienta facilitaban el error?, ¿la tarea estaba en el plan?</div>':''}
+function escMsg(){return needEsc()?'<div class="warn">Con estas condiciones conviene un Ishikawa o un RCFA formal con equipo multidisciplinario. Puedes seguir con 5 porqués como primera aproximación; el informe lo marcará como preliminar.</div>':'<div class="good">Los 5 porqués son adecuados para este caso.</div>'}
+function pMsg(){const n=S.pruebas.filter(Boolean).length;return n===3?'<div class="good">La causa cumple las tres pruebas: pasa a las acciones.</div>':`<div class="warn">Cumple ${n} de 3 pruebas. Agrega un porqué más o revisa la cadena.</div>`}
+
+function report(){const f=S.f,L=[],ws=S.whys.filter(w=>w.causa.trim()),last=ws.at(-1);
+L.push('INFORME DE ANÁLISIS DE CAUSA RAÍZ (5 PORQUÉS)'+(needEsc()?' — PRELIMINAR, se recomienda RCFA':''),'');
+L.push('1. IDENTIFICACIÓN',`Fecha: ${S.created}`,`Equipo: ${f.tag||'-'}   Área: ${f.area||'-'}   Criticidad: ${f.criticidad}`,`Equipo de análisis: ${f.equipo||'-'}`,'');
+L.push('2. PROBLEMA',f.problema||'-',`Síntoma: ${f.sintoma||'-'}`,`Cuándo: ${f.cuando||'-'}   Consecuencia: ${f.consecuencia||'-'}`,`Modo de falla (ISO 14224): ${f.modo||'-'}`);
+if(f.historial)L.push(`Historial: ${f.historial}`);if(f.cambios)L.push(`Cambios recientes: ${f.cambios}`);L.push('');
+L.push('3. CONTENCIÓN',f.contencion||'-','');
+L.push('4. CADENA DE PORQUÉS');ws.forEach((w,i)=>L.push(`${i+1}. ${w.causa} [${w.estado}]`,`   Evidencia: ${w.evidencia||'-'}`));if(!ws.length)L.push('-');L.push('');
+L.push('5. CAUSA RAÍZ',last?last.causa:'-',`[${S.pruebas[0]?'x':' '}] Bajo control de la organización`,`[${S.pruebas[1]?'x':' '}] Al eliminarla, la falla no se repite`,`[${S.pruebas[2]?'x':' '}] Un porqué más no aporta acción nueva`,'');
+L.push('6. ACCIONES');S.acciones.filter(a=>a.accion.trim()).forEach(a=>L.push(`- ${a.tipo}: ${a.accion} | Responsable: ${a.resp||'-'} | Plazo: ${a.plazo||'-'} | Indicador: ${a.ind||'-'}`));L.push('');
+L.push('7. VERIFICACIÓN DE EFICACIA',`Indicador: ${S.eficacia.ind||'-'}   Meta: ${S.eficacia.meta||'-'}   Revisión: ${S.eficacia.fecha||'-'}`,'');
+L.push('8. LECCIÓN APRENDIDA',S.leccion||'-','');
+const pv=ws.filter(w=>w.estado==='Por verificar');L.push('ELEMENTOS POR VERIFICAR',pv.length?pv.map(w=>'- '+w.causa).join('\n'):'Ninguno');
+L.push('','Referencia: ISO 9001:2015, cláusula 10.2 (No conformidad y acción correctiva).',`Generado con Causa raíz 5 porqués (prototipo ${VER}) · © 2026 ${AUTOR}`);return L.join('\n')}
+
+function hist(){const h=ls.get('rca5w.hist')||[];if(!h.length)return '<p class="mut">Aún no guardas análisis. Se guardan solo en este navegador.</p>';
+return h.map((a,i)=>`<div class="hist"><div><b>${esc(a.f.tag||'Sin TAG')}</b> <span class="pill">${esc(a.created)}</span><div class="mut">${esc((a.f.problema||'').slice(0,80))}</div></div><div class="bar" style="margin:0;flex:none"><button class="btn" data-open="${i}">Abrir</button><button class="btn" data-rm="${i}">Borrar</button></div></div>`).join('')}
+
+function render(){$('nav').innerHTML=STEPS.map((s,i)=>`<button class="${i===S.step?'on':i<S.step?'done':''}" data-go="${i}">${i+1}. ${s}</button>`).join('');
+$('view').innerHTML=V[S.step]();$('prev').disabled=S.step===0;$('next').textContent=S.step===5?'Nuevo análisis':'Siguiente';
+$('nav').querySelector('.on')?.scrollIntoView?.({inline:'center',block:'nearest'});
+persist()}
+function go(i){S.step=Math.max(0,Math.min(5,i));render();scrollTo({top:0})}
+function reset(){S=blank();go(0)}
+
+document.addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;setP(S,k,e.target.type==='checkbox'?e.target.checked:e.target.value);
+ const m=k.match(/^whys\.(\d+)\.causa$/);if(m){const i=+m[1];$('w'+i).innerHTML=shallow(S.whys[i].causa);const q=$('q'+(i+1));if(q)q.textContent='¿'+question(i+1)}
+ if(k==='f.problema'&&$('q0'))$('q0').textContent='¿'+question(0);
+ if(k.startsWith('esc.')&&$('escmsg'))$('escmsg').innerHTML=escMsg();
+ if(k.startsWith('pruebas.')&&$('pmsg'))$('pmsg').innerHTML=pMsg();
+ persist()});
+document.addEventListener('change',e=>{if(e.target.dataset.k)document.dispatchEvent(new Event('input'))});
+document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.go)return go(+b.dataset.go);
+ if(b.dataset.open){const h=ls.get('rca5w.hist')||[];S=structuredClone(h[+b.dataset.open]);S.step=0;return go(0)}
+ if(b.dataset.rm){if(b.textContent!=='¿Seguro?'){b.textContent='¿Seguro?';return}const h=ls.get('rca5w.hist')||[];h.splice(+b.dataset.rm,1);ls.set('rca5w.hist',h);$('hist').innerHTML=hist();return}
+ switch(b.id){
+ case 'prev':return go(S.step-1);
+ case 'next':return S.step===5?reset():go(S.step+1);
+ case 'ej':S=EJEMPLO();return go(0);
+ case 'nuevo':if(b.textContent!=='¿Borrar lo actual?'){b.textContent='¿Borrar lo actual?';return}return reset();
+ case 'add':S.whys.push({causa:'',evidencia:'',estado:'Por verificar'});render();$('i-whys-'+(S.whys.length-1)+'-causa')?.focus();return;
+ case 'del':S.whys.pop();return render();
+ case 'adda':S.acciones.push({tipo:'Correctiva',accion:'',resp:'',plazo:'',ind:''});return render();
+ case 'dela':S.acciones.pop();return render();
+ case 'copy':try{await navigator.clipboard.writeText(report());$('msg').textContent='Informe copiado.'}catch(err){$('msg').textContent='No se pudo copiar; selecciona el texto y cópialo a mano.'}return;
+ case 'dl':try{const fn=`RCA_${(S.f.tag||'equipo').replace(/[^\w-]+/g,'_')}.txt`;if(!downloads){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([report()],{type:'text/plain'}));a.download=fn;document.body.append(a);a.click();a.remove();$('msg').textContent='Archivo descargado.';return}await downloads.save({filename:`RCA_${(S.f.tag||'equipo').replace(/[^\w-]+/g,'_')}.txt`,data:report()});$('msg').textContent='Archivo descargado.'}catch(err){$('msg').textContent='No se descargó el archivo.'}return;
+ case 'save':{const h=ls.get('rca5w.hist')||[];const i=h.findIndex(a=>a.id===S.id);const c=structuredClone(S);if(i>=0)h[i]=c;else h.unshift(c);ls.set('rca5w.hist',h.slice(0,30));$('hist').innerHTML=hist();$('msg').textContent='Guardado en este teléfono.';return}
+ case 'sug':return showSug()}});
+
+const CAT=[
+ {k:/rodamiento|cojinete|balero/i,n:'Rodamientos',c:[
+  ['Lubricación deficiente: cantidad, frecuencia o tipo de lubricante','Estado de la grasa o aceite al desarmar; registros de lubricación comparados con el manual'],
+  ['Lubricante contaminado con polvo o agua','Análisis de aceite; estado de sellos y obturadores'],
+  ['Desalineación entre ejes','Medición de alineación láser; espectro de vibración con componentes axiales'],
+  ['Desbalanceo del rotor','Espectro de vibración con 1x radial dominante; inspección del rodete o ventilador'],
+  ['Montaje incorrecto: ajuste, golpes o calentamiento inadecuado','Huellas en pistas y asientos; procedimiento y herramientas usadas en el montaje'],
+  ['Sobrecarga u operación fuera del punto de diseño','Datos de operación (carga, caudal, presión) comparados con la hoja de datos'],
+  ['Paso de corriente por el rodamiento (motor con variador)','Marcas de acanaladura en pistas; puesta a tierra del eje']]},
+ {k:/sello|empaquetadura|fuga|filtraci/i,n:'Sellos y fugas',c:[
+  ['Operación en seco o con cavitación','Registros de partidas sin cebado; ruido o vibración en succión; caras del sello'],
+  ['Montaje incorrecto del sello','Estado de caras y o-rings; medidas de montaje según fabricante'],
+  ['Plan de enfriamiento o lavado del sello deficiente','Flujo y presión del plan de sello; obstrucciones en líneas'],
+  ['Material del sello no apto para el fluido o temperatura','Hoja de selección del sello frente a las condiciones reales'],
+  ['Sólidos o contaminantes en el fluido','Análisis del fluido; desgaste abrasivo en caras'],
+  ['Vibración o desalineación que daña el sello','Medición de vibración y alineación']]},
+ {k:/bomba|cavitaci|caudal|succi[oó]n|impulsor|rodete/i,n:'Bombas',c:[
+  ['NPSH disponible insuficiente (cavitación)','Presión de succión medida; erosión en el impulsor; nivel del estanque'],
+  ['Operación lejos del punto de mejor eficiencia','Caudal y presión reales frente a la curva de la bomba'],
+  ['Obstrucción en succión o filtro','Inspección del filtro y la línea; diferencial de presión'],
+  ['Desgaste del impulsor o anillos de desgaste','Holguras medidas frente a las del fabricante; caída de rendimiento'],
+  ['Entrada de aire en la succión','Vórtices en el estanque; uniones y empaquetaduras de succión']]},
+ {k:/motor|bobinad|aislaci|sobrecalent|t[eé]rmico/i,n:'Motores eléctricos',c:[
+  ['Sobrecarga mecánica del equipo accionado','Corriente medida frente a la nominal; condición del equipo accionado'],
+  ['Desbalance de tensión o pérdida de fase','Mediciones de tensión y corriente por fase'],
+  ['Ventilación obstruida o suciedad acumulada','Inspección del ventilador y aletas; termografía'],
+  ['Humedad en el bobinado','Medición de resistencia de aislación; ambiente y calefactores'],
+  ['Arranques demasiado frecuentes','Registro de partidas por hora frente a lo permitido por el fabricante'],
+  ['Protección mal ajustada','Ajustes del relé frente a los datos de placa del motor']]},
+ {k:/acopl|correa|cadena|reductor|engranaj|caja de cambio/i,n:'Transmisiones',c:[
+  ['Desalineación del acoplamiento','Medición de alineación; desgaste de elementos elásticos'],
+  ['Tensión de correa o cadena incorrecta','Medición de tensión frente al valor del fabricante'],
+  ['Lubricación deficiente del reductor','Nivel y análisis del aceite; registros de cambio'],
+  ['Sobrecarga o impactos de torque','Datos de operación; marcas en dientes o elementos'],
+  ['Elemento al fin de su vida útil','Horas de operación frente a la vida esperada; historial de cambios']]},
+ {k:/hidr[aá]ulic|neum[aá]tic|cilindro|v[aá]lvula|aire comprimido/i,n:'Hidráulica y neumática',c:[
+  ['Aceite contaminado con partículas o agua','Análisis de aceite (conteo de partículas, agua); estado de filtros'],
+  ['Temperatura del aceite alta','Registro de temperatura; intercambiador de calor'],
+  ['Filtros saturados o sin cambio','Indicador de saturación; registros de cambio'],
+  ['Fugas internas en cilindro o válvula','Prueba de fuga interna; caída de presión en reposo'],
+  ['Aire comprimido húmedo o sin tratamiento','Purgas, secador y punto de rocío']]},
+ {k:/tablero|contactor|interruptor|protecci[oó]n|cable|conexi[oó]n|plc|sensor|instrument|disparo/i,n:'Eléctrica e instrumentación',c:[
+  ['Conexión floja o con calentamiento','Termografía; torque de apriete de bornes'],
+  ['Protección mal ajustada o mal coordinada','Ajustes vigentes frente al estudio de coordinación'],
+  ['Humedad o polvo en el tablero','Inspección del tablero; sellos de puertas y entradas de cables'],
+  ['Componente al fin de su vida útil','Horas u operaciones acumuladas frente a la vida del fabricante'],
+  ['Sensor descalibrado o mal instalado','Registro de calibración; comparación con instrumento patrón']]}];
+const GEN=[
+ ['Condición de operación fuera de diseño','Datos de operación frente a la hoja de datos del equipo'],
+ ['Montaje o instalación incorrectos','Inspección de la instalación; procedimiento usado'],
+ ['Repuesto o material no conforme','Certificados del repuesto; proveedor; comparación con el original'],
+ ['Componente al fin de su vida útil sin reemplazo programado','Historial de cambios y horas de operación'],
+ ['Ambiente agresivo: polvo, humedad, temperatura o químicos','Inspección del entorno; protecciones del equipo']];
+const ORG=[
+ ['La tarea no está en el plan de mantenimiento o su frecuencia no es la adecuada','Plan del CMMS comparado con el manual del fabricante y el historial de fallas'],
+ ['El procedimiento no existe, es ambiguo o no cubre este caso','Procedimiento vigente; revisión con quienes ejecutan la tarea'],
+ ['La capacitación no se entregó o no se verificó','Registros de capacitación y evaluación del personal'],
+ ['La especificación de compra o del repuesto es inadecuada','Orden de compra, especificación técnica, cambios de proveedor'],
+ ['Hubo un cambio no gestionado (operación, diseño, proveedor o lubricante)','Registros de gestión del cambio; fecha del cambio frente a la fecha de las fallas'],
+ ['Faltan recursos, herramientas o tiempo para ejecutar la tarea','Backlog, horas asignadas y OT postergadas'],
+ ['Los hallazgos de inspecciones anteriores no se gestionaron','Avisos y OT pendientes del equipo'],
+ ['El equipo no está bien seleccionado o diseñado para la condición real','Hoja de datos y criterios de selección frente a la condición real']];
+const ROOTISH=/procedimiento|plan de mantenimiento|plan\b|especificaci|capacitaci|gesti[oó]n del cambio|selecci[oó]n|dise[ñn]o|criterio|norma interna/i;
+let sugOff=0;
+function suggestions(){const ws=S.whys.filter(w=>w.causa.trim());const n=ws.length;const used=new Set(ws.map(w=>w.causa.trim().toLowerCase()));
+ const txt=[S.f.problema,S.f.sintoma,S.f.modo,S.f.tag,...ws.map(w=>w.causa)].join(' ');
+ const comps=CAT.filter(c=>c.k.test(txt));const phys=(comps.length?comps.flatMap(c=>c.c):GEN);
+ let pool=n<=1?phys:n===2?[...phys.slice(0,4),...ORG]:ORG;
+ pool=pool.filter(([c])=>!used.has(c.toLowerCase()));
+ return {comps:comps.map(c=>c.n),pool,rootish:n>0&&ROOTISH.test(ws.at(-1).causa)}}
+function showSug(){const box=$('sugs');const r=suggestions();if(!r.pool.length){box.innerHTML='<div class="warn">No hay más ideas en el catálogo para este nivel.</div>';return}
+ const start=sugOff%r.pool.length;const list=[...r.pool,...r.pool].slice(start,start+Math.min(4,r.pool.length));
+ box.innerHTML=(r.rootish?'<div class="good">La última causa ya apunta a un plan, procedimiento o especificación: puede ser la causa raíz. Revísala en Validación.</div>':'')+
+ `<p class="mut">${r.comps.length?'Catálogo: '+esc(r.comps.join(', ')):'Catálogo general'}${S.whys.filter(w=>w.causa.trim()).length>=2?' y causas de gestión':''}. Son causas típicas a verificar, no conclusiones.</p>`+
+ list.map(([c,e],i)=>`<div class="sug"><b>${esc(c)}</b><span class="mut">Verificar: ${esc(e)}</span><div class="bar" style="margin:8px 0 0"><button class="btn" data-use="${i}">Usar como siguiente porqué</button></div></div>`).join('');
+ box.onclick=ev=>{const u=ev.target.closest('[data-use]');if(!u)return;const [c,e]=list[+u.dataset.use];let w=S.whys.at(-1);if(w.causa.trim()){w={causa:'',evidencia:'',estado:'Por verificar'};S.whys.push(w)}w.causa=c;w.evidencia='Por verificar: '+e;w.estado='Por verificar';sugOff=0;render()};
+ $('sug').textContent='Otras ideas';sugOff+=4}
+
+
+function start(d){$('copy-line').textContent=`© 2026 ${AUTOR}. Todos los derechos reservados. Prototipo ${VER}.`;const saved=d&&d.f?d:ls.get('rca5w.actual');if(saved&&saved.f)S=Object.assign(blank(),saved);render();
+}
+start({});
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
