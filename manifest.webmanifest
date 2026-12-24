@@ -1,7 +1,7 @@
 {
   "name": "Causa raíz 5 porqués",
   "short_name": "Causa raíz",
-  "description": "Prototipo v1.1 para análisis de causa raíz con 5 porqués en mantenimiento.",
+  "description": "Prototipo v1.2 para análisis de causa raíz con 5 porqués en mantenimiento.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

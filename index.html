@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  Causa raíz 5 porqués · Prototipo v1.1
+  Causa raíz 5 porqués · Prototipo v1.2
   © 2026 Ingeniero Héctor González Centeno. Todos los derechos reservados.
   Licencia: uso gratuito, personal o dentro de la empresa del usuario.
   Prohibido vender, redistribuir versiones modificadas o presentarla como obra propia sin autorización escrita del autor.
@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-title" content="Causa raíz">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Causa raíz 5 porqués · Prototipo v1.1</title>
+<title>Causa raíz 5 porqués · Prototipo v1.2</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet">
 <style>
@@ -69,7 +69,7 @@ fieldset.multi{border:0;padding:0;margin:14px 0 4px}fieldset.multi legend{font-w
 </style>
 </head>
 <body>
-<header class="top"><b>Causa raíz · 5 porqués</b><span class="tag">Prototipo v1.1</span></header>
+<header class="top"><b>Causa raíz · 5 porqués</b><span class="tag">Prototipo v1.2</span></header>
 <main>
 <nav id="nav" aria-label="Pasos"></nav>
 <div id="view"></div>
@@ -78,7 +78,7 @@ fieldset.multi{border:0;padding:0;margin:14px 0 4px}fieldset.multi legend{font-w
 <div class="foot"><button class="btn" id="prev">Atrás</button><button class="btn p" id="next">Siguiente</button></div>
 <script>
 {
-const AUTOR='Ingeniero Héctor González Centeno',VER='v1.1';
+const AUTOR='Ingeniero Héctor González Centeno',VER='v1.2';
 const STEPS=['Encuadre','Ficha','Método','Porqués','Validación','Acciones','Informe','Mis casos'];
 const LAST=STEPS.length-1;
 const L_SECTOR=['Minería','Celulosa y papel','Alimentos y bebidas','Agua y saneamiento','Energía','Química','Manufactura','Otro'];
@@ -113,21 +113,44 @@ function reqFilled(k){if(k==='ficha.hInterv')return !!(S.ficha.hInterv||S.ficha.
 function reqMissing(c){const o=S;S=c;const m=REQ.filter(([k])=>!reqFilled(k));S=o;return m}
 const SHALLOW=/(error (del|de) (operador|operario|t[eé]cnico|mantenedor)|error humano|falla humana|descuido|negligencia|falta de mantenimiento|mala calidad|desgaste normal|mala suerte|no sigui[oó] (el )?procedimiento)/i;
 const ESTADOS=['Por verificar','Confirmado','Descartado'];
+const TIPOS=['Física','Humana','Latente'];
+const CONF=['Alta: medida o ensayada','Media: observada o registrada','Baja: testimonio o supuesto'];
+const L_FRAC=['No hay fractura','Parece dúctil','Parece frágil','Parece fatiga','No se sabe'];
+const nodo=(id,padre,o={})=>({id,padre,causa:'',evidencia:'',estado:'Por verificar',tipo:'',metodo:'',confianza:'',...o});
+const piezaBlank=()=>({preservada:false,fotos:false,separadas:false,fractura:''});
+const sisBlank=()=>({control:'',porque:'',info:''});
+/* Completa casos guardados con versiones anteriores: la cadena única pasa a ser una rama del árbol. */
+function norm(c){const w=Array.isArray(c.whys)&&c.whys.length?c.whys:[{}];const seen=new Set([0]);
+ const ok=w.every(x=>{const r=Number.isInteger(x.id)&&x.id>0&&!seen.has(x.id)&&seen.has(x.padre);if(r)seen.add(x.id);return r});
+ c.whys=w.map((x,i)=>nodo(ok?x.id:i+1,ok?x.padre:i,{causa:x.causa||'',evidencia:x.evidencia||'',estado:x.estado||'Por verificar',tipo:x.tipo||'',metodo:x.metodo||'',confianza:x.confianza||''}));
+ c.pieza=Object.assign(piezaBlank(),c.pieza||{});c.sis=Object.assign(sisBlank(),c.sis||{});return c}
+const vivo=w=>w.causa.trim()&&w.estado!=='Descartado';
+const kids=(ws,id)=>ws.filter(w=>w.padre===id);
+/* Recorre el árbol en profundidad y numera cada nodo (1, 1.1, 1.1.1…). */
+function tree(ws){const out=[];const walk=(id,pre,d)=>kids(ws,id).forEach((w,i)=>{const num=pre?pre+'.'+(i+1):String(i+1);out.push({w,num,depth:d,i:ws.indexOf(w)});walk(w.id,num,d+1)});walk(0,'',1);return out}
+/* Causas raíz propuestas: el último nodo no descartado de cada rama. */
+function roots(ws){const t=tree(ws),dead=new Set();t.forEach(({w})=>{if(w.estado==='Descartado'||dead.has(w.padre))dead.add(w.id)});
+ return t.filter(({w})=>!dead.has(w.id)&&w.causa.trim()&&!kids(ws,w.id).some(vivo))}
+function path(ws,w){const p=[];while(w){p.unshift(w);const id=w.padre;w=ws.find(x=>x.id===id)}return p}
+const compite=ws=>[0,...ws.map(w=>w.id)].some(id=>kids(ws,id).filter(vivo).length>2);
 const blank=()=>({id:Date.now().toString(36),codigo:code(),registrado:new Date().toISOString().slice(0,10),version:VER,created:new Date().toLocaleDateString('es-CL'),step:0,ficha:fichaBlank(),
  f:{tag:'',area:'',problema:'',sintoma:'',cuando:'',consecuencia:'',criticidad:'B',modo:'',historial:'',cambios:'',contencion:'',equipo:''},
  esc:{critA:false,repite:false,varias:false},
- whys:[{causa:'',evidencia:'',estado:'Por verificar'}],
+ whys:[nodo(1,0)],pieza:piezaBlank(),sis:sisBlank(),act:1,
  pruebas:[false,false,false],
  acciones:[{tipo:'Contención',accion:'',resp:'',plazo:'',ind:''},{tipo:'Correctiva',accion:'',resp:'',plazo:'',ind:''},{tipo:'Preventiva',accion:'',resp:'',plazo:'',ind:''}],
  eficacia:{ind:'',meta:'',fecha:''},leccion:'',opts:{priv:false}});
-const EJEMPLO=()=>({...blank(),
+const EJEMPLO=()=>norm({...blank(),
  f:{tag:'P-201',area:'Planta de agua, sistema de impulsión',problema:'Bomba P-201 detenida por alta vibración en rodamiento lado acople; tercera falla igual en 12 meses',sintoma:'Vibración alta y temperatura alta en caja de rodamiento lado acople, ruido',cuando:'18-dic, 03:40',consecuencia:'6 h de detención; operó la bomba de respaldo',criticidad:'B',modo:'Vibración anormal',historial:'3 OT correctivas en 12 meses por el mismo rodamiento',cambios:'Ninguno informado',contencion:'Cambio a bomba de respaldo, cambio de rodamiento, vibraciones semanales',equipo:'Planificador, supervisor mecánico, ingeniero de confiabilidad'},
+ pieza:{preservada:true,fotos:true,separadas:false,fractura:'No hay fractura'},
+ sis:{control:'Revisión del plan de mantenimiento al dar de alta el equipo',porque:'El procedimiento de alta no la exige',info:'El intervalo de lubricación del fabricante no estaba en el CMMS'},
  whys:[
- {causa:'Rodamiento lado acople dañado',evidencia:'Espectro con frecuencia de defecto de pista externa; pista descascarada al desarmar',estado:'Confirmado'},
- {causa:'Lubricación deficiente',evidencia:'Grasa escasa y endurecida; alineación láser y caudal dentro de rango (descartados)',estado:'Confirmado'},
- {causa:'El plan de reengrase tenía un intervalo más largo que el indicado por el fabricante',evidencia:'Comparación del plan del CMMS con el manual del fabricante',estado:'Confirmado'},
- {causa:'El plan se cargó copiando una plantilla genérica de bombas al dar de alta el equipo',evidencia:'Historial de creación del plan en el CMMS',estado:'Confirmado'},
- {causa:'El procedimiento de alta de equipos no exige revisar el plan contra el manual del fabricante',evidencia:'Procedimiento vigente sin ese paso',estado:'Confirmado'}],
+ nodo(1,0,{causa:'Rodamiento lado acople dañado',evidencia:'Espectro con frecuencia de defecto de pista externa; pista descascarada al desarmar',estado:'Confirmado',tipo:'Física',metodo:'Análisis de vibraciones e inspección al desarmar',confianza:CONF[0]}),
+ nodo(2,1,{causa:'Lubricación deficiente',evidencia:'Grasa escasa y endurecida',estado:'Confirmado',tipo:'Física',metodo:'Inspección de la grasa al desarmar',confianza:CONF[1]}),
+ nodo(3,1,{causa:'Desalineación entre ejes',evidencia:'Alineación láser y caudal dentro de rango',estado:'Descartado',tipo:'Física',metodo:'Alineación láser',confianza:CONF[0]}),
+ nodo(4,2,{causa:'El plan de reengrase tenía un intervalo más largo que el indicado por el fabricante',evidencia:'Comparación del plan del CMMS con el manual del fabricante',estado:'Confirmado',tipo:'Latente',metodo:'Revisión documental',confianza:CONF[1]}),
+ nodo(5,4,{causa:'El plan se cargó copiando una plantilla genérica de bombas al dar de alta el equipo',evidencia:'Historial de creación del plan en el CMMS',estado:'Confirmado',tipo:'Humana',metodo:'Revisión del registro del CMMS',confianza:CONF[1]}),
+ nodo(6,5,{causa:'El procedimiento de alta de equipos no exige revisar el plan contra el manual del fabricante',evidencia:'Procedimiento vigente sin ese paso',estado:'Confirmado',tipo:'Latente',metodo:'Revisión documental',confianza:CONF[1]})],
  pruebas:[true,true,true],
  acciones:[{tipo:'Contención',accion:'Bomba de respaldo en servicio y vibraciones semanales',resp:'Supervisor mecánico',plazo:'Inmediato',ind:'Medición semanal registrada'},
  {tipo:'Correctiva',accion:'Corregir el plan de lubricación de P-201 según el manual',resp:'Planificador',plazo:'15 días',ind:'Plan actualizado en el CMMS'},
@@ -159,14 +182,16 @@ function fabs(){const h=ls.get('rca5w.hist')||[];return [...new Set(h.map(a=>a.f
 function catCauses(){return [...CAT.flatMap(c=>c.c),...GEN,...ORG].map(x=>x[0])}
 const chk=(k,txt)=>`<label class="chk"><input type="checkbox" data-k="${k}"${getP(S,k)?' checked':''}><span>${txt}</span></label>`;
 
-function needEsc(){return S.esc.critA||S.esc.repite||S.esc.varias||S.f.criticidad==='A'}
-function question(i){if(i===0)return 'Por qué ocurrió: '+(S.f.problema||'el problema')+'?';const c=S.whys[i-1].causa;return 'Por qué: '+(c||'(completa el nivel anterior)')+'?'}
+function needEsc(){return S.esc.critA||S.esc.repite||S.esc.varias||S.f.criticidad==='A'||compite(S.whys)}
+function question(i){const p=S.whys.find(x=>x.id===S.whys[i].padre);if(!p)return 'Por qué ocurrió: '+(S.f.problema||'el problema')+'?';return 'Por qué: '+(p.causa||'(completa el nivel anterior)')+'?'}
 
 const V=[
 ()=>`<h1>Encuadre del problema</h1><p class="mut">Describe lo que se vio, no lo que se supone. Con los cinco primeros campos ya puedes avanzar.</p>
 <div class="card">${fld('f.problema','Problema',{area:1,ph:'Qué, dónde, cuándo, cuánto',hint:'una frase'})}${fld('f.sintoma','Síntoma observado',{area:1,ph:'Vibración, ruido, temperatura, fuga…'})}
 <div class="row">${fld('f.tag','Equipo (TAG)',{ph:'P-201'})}${fld('f.area','Área o sistema',{ph:'Planta de agua'})}</div>
 <div class="row">${fld('f.cuando','Cuándo ocurrió',{ph:'Fecha, hora, turno'})}${fld('f.consecuencia','Consecuencia',{ph:'Horas de detención, costo'})}</div></div>
+<h2>Pieza fallada</h2><div class="card"><p class="mut">Antes de limpiarla o botarla. La apariencia de la fractura es una hipótesis: se confirma en laboratorio.</p>
+${chk('pieza.preservada','Pieza preservada y rotulada')}${chk('pieza.fotos','Fotografiada antes de limpiar')}${chk('pieza.separadas','Superficies de fractura protegidas, sin juntarlas')}${sel('pieza.fractura','Apariencia de la fractura',L_FRAC)}</div>
 <h2>Contexto opcional</h2><div class="card"><div class="row">${fld('f.criticidad','Criticidad',{sel:['A','B','C']})}${fld('f.modo','Modo de falla',{hint:'ISO 14224',ph:'Vibración anormal, fuga…'})}</div>
 ${fld('f.historial','Historial de fallas y OT',{area:1})}${fld('f.cambios','Cambios recientes',{area:1,ph:'Proveedor, lubricante, procedimiento, operación'})}
 ${fld('f.contencion','Contención inmediata',{area:1,ph:'Qué se hizo para seguir operando'})}${fld('f.equipo','Equipo de análisis',{ph:'Quiénes participan'})}</div>
@@ -191,24 +216,28 @@ ${multi('ficha.fluido','Fluido o material',L_FLUIDO)}${multi('ficha.ambiente','A
 <div class="row">${sel('ficha.mecanismo','Mecanismo',L_MEC)}${sel('ficha.deteccion','Cómo se detectó',L_DET)}</div>
 <div class="row">${sel('ficha.efecto','Efecto en la operación',L_EFECTO)}${sel('ficha.repetida','¿Es repetida?',L_REP)}</div>
 <div class="row">${inp('ficha.hDet','Horas de detención',{type:'number'})}${inp('ficha.hRep','Horas de reparación',{type:'number'})}</div></div>`},
-()=>`<h1>¿5 porqués o algo más?</h1><p class="mut">Los 5 porqués sirven para fallas con una cadena causal clara. Marca lo que aplique.</p>
+()=>`<h1>¿5 porqués o algo más?</h1><p class="mut">Los 5 porqués sirven para fallas con una cadena causal clara. Marca lo que aplique.</p><div class="warn">Límite del método: tiende a simplificar los problemas complejos (<a href="https://psnet.ahrq.gov/issue/problem-5-whys" target="_blank" rel="noopener">Card, 2017</a>, en el ámbito sanitario).</div>
 <div class="card">${chk('esc.critA','El equipo es de criticidad A o la consecuencia fue grave')}${chk('esc.repite','La falla se repitió pese a acciones anteriores')}${chk('esc.varias','Hay varias causas posibles que compiten, sin una línea clara')}</div>
 <div id="escmsg">${escMsg()}</div>`,
-()=>`<h1>Cadena de porqués</h1><p class="mut">Un porqué por nivel. Ningún nivel queda confirmado sin evidencia. Cinco es una guía, no una regla.</p>
-${S.whys.map((w,i)=>`<div class="card"><h3>Porqué ${i+1}</h3><div class="q" id="q${i}">¿${esc(question(i))}</div>
+()=>`<h1>Árbol de porqués</h1><p class="mut">Cada causa posible abre su rama. Ninguna queda confirmada sin evidencia. Cinco niveles es una guía, no una regla.</p>
+${guia()}<div id="compite">${compMsg()}</div>
+${tree(S.whys).map(({w,num,depth,i})=>`<div class="card" style="margin-left:${Math.min(depth-1,4)*10}px"><h3>Porqué ${num}</h3><div class="q" id="q${i}">¿${esc(question(i))}</div>
 ${fld(`whys.${i}.causa`,'Causa',{area:1})}<div id="w${i}">${shallow(w.causa)}</div>
-${fld(`whys.${i}.evidencia`,'Evidencia',{area:1,ph:'Medición, inspección, registro, OT, entrevista'})}${fld(`whys.${i}.estado`,'Estado',{sel:ESTADOS})}</div>`).join('')}
-<div class="bar"><button class="btn" id="add">Agregar porqué</button>${S.whys.length>1?'<button class="btn" id="del">Quitar el último</button>':''}</div>
-<div id="ai"><h2>Ideas para el siguiente porqué</h2><p class="mut">Causas típicas del catálogo de mantenimiento, según el equipo y lo que llevas escrito. Tú decides cuál verificar.</p><button class="btn s" id="sug">Ver ideas</button><div id="sugs"></div></div>
-${S.whys.length>=3?'<p class="mut">¿La última causa ya cumple el criterio de parada? Revísalo en Validación.</p>':''}`,
-()=>{const ws=S.whys.filter(w=>w.causa.trim());const last=ws.at(-1);
-return `<h1>Validación de la causa raíz</h1>
-${last?`<div class="card"><h3>Causa raíz propuesta</h3><div class="q">${esc(last.causa)}</div></div>${shallow(last.causa)}`:'<div class="warn">Aún no hay causas en la cadena.</div>'}
+${fld(`whys.${i}.evidencia`,'Evidencia',{area:1,ph:'Medición, inspección, registro, OT, entrevista'})}${fld(`whys.${i}.metodo`,'Método de verificación',{ph:'Cómo se confirma o descarta'})}
+<div class="row">${sel(`whys.${i}.tipo`,'Tipo de causa',TIPOS,{hint:'latente: sistema de gestión'})}${sel(`whys.${i}.confianza`,'Confianza',CONF)}</div>
+${fld(`whys.${i}.estado`,'Estado',{sel:ESTADOS})}
+<div class="bar"><button class="btn" data-child="${w.id}">Porqué de esta causa</button><button class="btn" data-sib="${w.id}">Otra causa posible</button><button class="btn s" data-idea="${w.id}">Ideas</button>${S.whys.length>1?`<button class="btn" data-del="${w.id}">Quitar</button>`:''}</div></div>`).join('')}
+<div id="ai"><h2>Ideas para el siguiente porqué</h2><p class="mut">Causas típicas del catálogo de mantenimiento. Toca Ideas en la causa que quieras profundizar.</p><button class="btn s" id="sug">Ver ideas</button><div id="sugs"></div></div>`,
+()=>{const rs=roots(S.whys);
+return `<h1>Validación de las causas raíz</h1>
+${rs.length?rs.map(({w,num})=>`<div class="card"><h3>Causa raíz propuesta · ${num}${w.tipo?' · '+esc(w.tipo.toLowerCase()):''}</h3><div class="q">${esc(w.causa)}</div>${w.estado!=='Confirmado'?'<span class="pill">por verificar</span>':''}</div>${shallow(w.causa)}`).join(''):'<div class="warn">Aún no hay causas en el árbol.</div>'}
+${rs.length&&!S.whys.some(w=>vivo(w)&&w.tipo==='Latente')?'<div class="warn">Ninguna rama llega todavía a una causa latente (del sistema de gestión). Sigue preguntando.</div>':''}
+<h2>Capa sistémica</h2><div class="card">${fld('sis.control','¿Qué control debió impedir la falla?',{area:1})}${fld('sis.porque','¿Por qué no actuó?',{area:1})}${fld('sis.info','¿Qué información le faltó a quien decidía?',{area:1})}<p class="mut">Accidentes con lesionados e incidentes de seguridad de proceso requieren el procedimiento formal de investigación de la empresa.</p></div>
 <h2>Criterio de parada</h2><div class="card">${chk('pruebas.0','Está bajo control de la organización: se puede cambiar un plan, procedimiento, diseño o especificación')}
 ${chk('pruebas.1','Si se elimina, la falla no se repite o su probabilidad baja claramente, aquí y en equipos similares')}
 ${chk('pruebas.2','Un porqué más saldría del alcance razonable o no aportaría una acción nueva')}</div><div id="pmsg">${pMsg()}</div>
-<h2>Clasificación de la causa raíz</h2><div class="card">${sel('ficha.catCausa','Categoría de la causa raíz',L_CATC)}${inp('ficha.causaCat','Causa del catálogo más parecida',{list:'cats',hint:'opcional'})}<datalist id="cats">${catCauses().map(c=>`<option value="${esc(c)}">`).join('')}</datalist></div>
-${ws.length?`<h2>Lectura al revés</h2><p class="mut">Si cada paso suena lógico con "por lo tanto", la cadena se sostiene.</p><div class="chain">${ws.slice().reverse().map((w,i)=>`<div>${i?'Por lo tanto, ':''}${esc(w.causa)}${w.estado!=='Confirmado'?` <span class="pill">${esc(w.estado.toLowerCase())}</span>`:''}</div>`).join('')}<div>Por lo tanto, ${esc(S.f.problema||'ocurrió el problema')}</div></div>`:''}`},
+<h2>Clasificación de la causa raíz principal</h2><div class="card">${sel('ficha.catCausa','Categoría de la causa raíz',L_CATC)}${inp('ficha.causaCat','Causa del catálogo más parecida',{list:'cats',hint:'opcional'})}<datalist id="cats">${catCauses().map(c=>`<option value="${esc(c)}">`).join('')}</datalist></div>
+${rs.length?`<h2>Lectura al revés</h2><p class="mut">Si cada paso suena lógico con "por lo tanto", la rama se sostiene.</p>${rs.map(({w})=>`<div class="chain">${path(S.whys,w).reverse().map((x,i)=>`<div>${i?'Por lo tanto, ':''}${esc(x.causa)}${x.estado!=='Confirmado'?` <span class="pill">${esc(x.estado.toLowerCase())}</span>`:''}</div>`).join('')}<div>Por lo tanto, ${esc(S.f.problema||'ocurrió el problema')}</div></div>`).join('')}`:''}`},
 ()=>`<h1>Acciones</h1><p class="mut">Cada acción necesita responsable, plazo e indicador. La correctiva ataca la causa raíz; la preventiva, los equipos similares.</p>
 ${S.acciones.map((a,i)=>`<div class="card"><div class="row">${fld(`acciones.${i}.tipo`,'Tipo',{sel:['Contención','Correctiva','Preventiva']})}${fld(`acciones.${i}.plazo`,'Plazo',{ph:'30 días'})}</div>
 ${fld(`acciones.${i}.accion`,'Acción',{area:1})}<div class="row">${fld(`acciones.${i}.resp`,'Responsable')}${fld(`acciones.${i}.ind`,'Indicador',{ph:'Cómo sabrás que se hizo'})}</div></div>`).join('')}
@@ -223,30 +252,44 @@ ${fld(`acciones.${i}.accion`,'Acción',{area:1})}<div class="row">${fld(`accione
 ()=>{const h=ls.get('rca5w.hist')||[];return `<h1>Mis casos</h1><p class="mut">Tu base de casos vive solo en este teléfono. Si borras los datos del navegador o desinstalas la app, se pierden: exporta o respalda con frecuencia.</p>
 <div class="card"><h3>${h.length} ${h.length===1?'caso guardado':'casos guardados'}</h3>
 <div class="bar"><button class="btn p" id="csv">Exportar planilla (CSV)</button><button class="btn" id="bak">Respaldo completo</button><label class="btn" for="restore" style="margin:0">Restaurar respaldo</label><input type="file" id="restore" accept=".json,application/json" hidden></div>
-${chk('opts.priv','Incluir TAG y textos de los porqués en la planilla (solo para uso interno de tu empresa)')}
+${chk('opts.priv','Incluir TAG y textos de las causas en la planilla (solo para uso interno de tu empresa)')}
 <p class="mut">Sin esa casilla, la planilla no lleva TAG, textos libres ni nombres, y sirve para compartir.</p><div id="msg2" class="mut" aria-live="polite"></div></div>
 <h2>Resumen de tus casos</h2>${stats(h)}
 <h2>Lista de casos</h2><div id="hist">${hist()}</div>`}
 ];
 
+const GUIA=[
+ [/rodamiento|cojinete|balero/i,'Rodamientos',['¿Dónde y cómo está el daño en pistas y elementos rodantes?','¿Qué lubricante, cuánto y cada cuánto se aplicó?','¿Hay señales de contaminación, desalineación o paso de corriente?']],
+ [/bomba/i,'Bombas',['¿En qué punto de la curva operaba?','¿Hubo cavitación, marcha en seco o partidas sin cebar?','¿Cambiaron el fluido, la succión o las condiciones del proceso?']],
+ [/reductor|engranaje|correa|cadena|acoplamiento|transmisi/i,'Transmisiones',['¿Cómo está el desgaste en dientes, correa o cadena?','¿Se verificaron alineación, tensión y lubricación?','¿Hubo sobrecargas o partidas frecuentes?']],
+ [/perno|apernad|torque|esp[aá]rrago|brida/i,'Uniones apernadas',['¿Qué torque se aplicó y con qué procedimiento?','¿El perno corresponde a la especificación?','¿Se aflojó antes de romperse? ¿Hay vibración?']],
+ [/fatiga|fisura|grieta|fractura|rotura/i,'Pieza fatigada o fracturada',['¿Dónde se inició la grieta?','¿Hay concentradores de tensión: cantos, soldaduras, corrosión?','¿Qué cargas cíclicas soporta la pieza?']]];
+function guia(){const t=[S.ficha.clase,S.ficha.componente,S.pieza.fractura,S.f.problema,S.f.sintoma].join(' ');const g=GUIA.filter(x=>x[0].test(t));
+ return g.map(([,n,q])=>`<div class="card"><h3>Preguntas para ${n.toLowerCase()}</h3><ul>${q.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('')}
+function compMsg(){return compite(S.whys)?'<div class="warn">Hay más de dos causas compitiendo en un mismo punto: conviene un Ishikawa o un RCFA.</div>':''}
+function addNode(padre){const id=Math.max(0,...S.whys.map(w=>w.id))+1;S.whys.push(nodo(id,padre));S.act=id;render();$('i-whys-'+(S.whys.length-1)+'-causa')?.focus()}
+function delNode(id){const gone=new Set([id]);S.whys.forEach(w=>{if(gone.has(w.padre))gone.add(w.id)});S.whys=S.whys.filter(w=>!gone.has(w.id));if(!S.whys.length)S.whys=[nodo(1,0)];S.act=S.whys.at(-1).id;const y=scrollY;render();scrollTo({top:y})}
 function shallow(t){return t&&SHALLOW.test(t)?'<div class="warn">Esto no es una causa raíz. Pregunta por el sistema: ¿había procedimiento claro?, ¿se capacitó y verificó?, ¿el diseño o la herramienta facilitaban el error?, ¿la tarea estaba en el plan?</div>':''}
 function escMsg(){return needEsc()?'<div class="warn">Con estas condiciones conviene un Ishikawa o un RCFA formal con equipo multidisciplinario. Puedes seguir con 5 porqués como primera aproximación; el informe lo marcará como preliminar.</div>':'<div class="good">Los 5 porqués son adecuados para este caso.</div>'}
 function pMsg(){const n=S.pruebas.filter(Boolean).length;return n===3?'<div class="good">La causa cumple las tres pruebas: pasa a las acciones.</div>':`<div class="warn">Cumple ${n} de 3 pruebas. Agrega un porqué más o revisa la cadena.</div>`}
 
-function report(){const f=S.f,L=[],ws=S.whys.filter(w=>w.causa.trim()),last=ws.at(-1);
-L.push('INFORME DE ANÁLISIS DE CAUSA RAÍZ (5 PORQUÉS)'+(needEsc()?' — PRELIMINAR, se recomienda RCFA':''),'');
+function report(){const f=S.f,L=[],t=tree(S.whys).filter(x=>x.w.causa.trim()),rs=roots(S.whys);
+L.push('INFORME DE ANÁLISIS DE CAUSA RAÍZ (ÁRBOL DE PORQUÉS)'+(needEsc()?' — PRELIMINAR, se recomienda RCFA':''),'');
 L.push('1. IDENTIFICACIÓN',`Fecha: ${S.created}`,`Equipo: ${f.tag||'-'}   Área: ${f.area||'-'}   Criticidad: ${f.criticidad}`,`Equipo de análisis: ${f.equipo||'-'}`,'');
 const fi=S.ficha||{};const fl=[['Sector',fi.sector],['Proceso',fi.proceso],['Sistema',fi.sistema],['Clase',[fi.clase,fi.tipo].filter(Boolean).join(', ')],['Fabricante y modelo',[fi.fabricante,fi.modelo].filter(Boolean).join(' ')],['Potencia y velocidad',[fi.kw&&fi.kw+' kW',fi.rpm&&fi.rpm+' rpm'].filter(Boolean).join(', ')],['Subunidad y componente',[fi.subunidad,fi.componente].filter(Boolean).join(' / ')],['Operación',[fi.modoOp,fi.hd&&fi.hd+' h/día',fi.dsem&&fi.dsem+' días/semana',fi.carga&&'carga '+fi.carga].filter(Boolean).join(', ')],['Horas de operación al fallar',fi.horometro],['Desde la última intervención',fi.hInterv?fi.hInterv+' h':fi.fInterv],['Condiciones',[...(fi.fluido||[]),...(fi.ambiente||[])].join(', ')],['Mantenimiento',[fi.estrategia,fi.freqPM,fi.ultInterv&&'última: '+fi.ultInterv,fi.quien].filter(Boolean).join(', ')],['Falla',[fi.fechaFalla,fi.modoFalla,fi.mecanismo,fi.deteccion&&'detectada por: '+fi.deteccion,fi.efecto].filter(Boolean).join(', ')],['Detención y reparación',[fi.hDet&&fi.hDet+' h detención',fi.hRep&&fi.hRep+' h reparación'].filter(Boolean).join(', ')],['Repetición',fi.repetida],['Categoría de la causa raíz',fi.catCausa]].filter(x=>x[1]);
 if(fl.length){L.push('1b. FICHA DEL EQUIPO Y LA FALLA',...fl.map(([a,b])=>`${a}: ${b}`),`Código de caso: ${S.codigo||'-'}`,'')}
 L.push('2. PROBLEMA',f.problema||'-',`Síntoma: ${f.sintoma||'-'}`,`Cuándo: ${f.cuando||'-'}   Consecuencia: ${f.consecuencia||'-'}`,`Modo de falla (ISO 14224): ${f.modo||'-'}`);
 if(f.historial)L.push(`Historial: ${f.historial}`);if(f.cambios)L.push(`Cambios recientes: ${f.cambios}`);L.push('');
+const pz=S.pieza,pl=[pz.preservada&&'preservada',pz.fotos&&'fotografiada antes de limpiar',pz.separadas&&'superficies de fractura protegidas',pz.fractura&&'fractura: '+pz.fractura+' (a confirmar)'].filter(Boolean);
+if(pl.length)L.push('PIEZA FALLADA',pl.join('; '),'');
 L.push('3. CONTENCIÓN',f.contencion||'-','');
-L.push('4. CADENA DE PORQUÉS');ws.forEach((w,i)=>L.push(`${i+1}. ${w.causa} [${w.estado}]`,`   Evidencia: ${w.evidencia||'-'}`));if(!ws.length)L.push('-');L.push('');
-L.push('5. CAUSA RAÍZ',last?last.causa:'-',`[${S.pruebas[0]?'x':' '}] Bajo control de la organización`,`[${S.pruebas[1]?'x':' '}] Al eliminarla, la falla no se repite`,`[${S.pruebas[2]?'x':' '}] Un porqué más no aporta acción nueva`,'');
+L.push('4. ÁRBOL DE PORQUÉS');t.forEach(({w,num,depth})=>{const sp='  '.repeat(depth-1);L.push(`${sp}${num} ${w.causa} [${w.estado}${w.tipo?', '+w.tipo.toLowerCase():''}]`,`${sp}   Evidencia: ${w.evidencia||'-'} | Verificación: ${w.metodo||'-'} | Confianza: ${w.confianza?w.confianza.split(':')[0]:'-'}`)});if(!t.length)L.push('-');L.push('');
+L.push('5. CAUSAS RAÍZ',rs.length?rs.map(({w,num})=>`${num} ${w.causa}${w.tipo?' ('+w.tipo.toLowerCase()+')':''}`).join('\n'):'-',`[${S.pruebas[0]?'x':' '}] Bajo control de la organización`,`[${S.pruebas[1]?'x':' '}] Al eliminarla, la falla no se repite`,`[${S.pruebas[2]?'x':' '}] Un porqué más no aporta acción nueva`,'');
+const sc=S.sis;if(sc.control||sc.porque||sc.info)L.push('CAPA SISTÉMICA',`Control que debió impedirla: ${sc.control||'-'}`,`Por qué no actuó: ${sc.porque||'-'}`,`Información que faltó: ${sc.info||'-'}`,'');
 L.push('6. ACCIONES');S.acciones.filter(a=>a.accion.trim()).forEach(a=>L.push(`- ${a.tipo}: ${a.accion} | Responsable: ${a.resp||'-'} | Plazo: ${a.plazo||'-'} | Indicador: ${a.ind||'-'}`));L.push('');
 L.push('7. VERIFICACIÓN DE EFICACIA',`Indicador: ${S.eficacia.ind||'-'}   Meta: ${S.eficacia.meta||'-'}   Revisión: ${S.eficacia.fecha||'-'}`,'');
 L.push('8. LECCIÓN APRENDIDA',S.leccion||'-','');
-const pv=ws.filter(w=>w.estado==='Por verificar');L.push('ELEMENTOS POR VERIFICAR',pv.length?pv.map(w=>'- '+w.causa).join('\n'):'Ninguno');
+const pv=t.filter(x=>x.w.estado==='Por verificar');L.push('ELEMENTOS POR VERIFICAR',pv.length?pv.map(x=>'- '+x.w.causa).join('\n'):'Ninguno');
 L.push('','Referencia: ISO 9001:2015, cláusula 10.2 (No conformidad y acción correctiva).',`Generado con Causa raíz 5 porqués (prototipo ${VER}) · © 2026 ${AUTOR}`);return L.join('\n')}
 
 function hist(){const h=ls.get('rca5w.hist')||[];if(!h.length)return '<p class="mut">Aún no guardas casos. Termina un análisis y toca Guardar en Mis casos.</p>';
@@ -261,8 +304,8 @@ function reset(){S=blank();go(0)}
 
 document.addEventListener('input',e=>{const mk=e.target.dataset.m;if(mk){const arr=getP(S,mk)||[];const v=e.target.value;setP(S,mk,e.target.checked?[...new Set([...arr,v])]:arr.filter(x=>x!==v));return persist()}
  const k=e.target.dataset.k;if(!k)return;setP(S,k,e.target.type==='checkbox'?e.target.checked:e.target.value);
- const m=k.match(/^whys\.(\d+)\.causa$/);if(m){const i=+m[1];$('w'+i).innerHTML=shallow(S.whys[i].causa);const q=$('q'+(i+1));if(q)q.textContent='¿'+question(i+1)}
- if(k==='f.problema'&&$('q0'))$('q0').textContent='¿'+question(0);
+ const m=k.match(/^whys\.(\d+)\.causa$/);if(m){const i=+m[1];$('w'+i).innerHTML=shallow(S.whys[i].causa);S.whys.forEach((w,j)=>{if(w.padre===S.whys[i].id&&$('q'+j))$('q'+j).textContent='¿'+question(j)});S.act=S.whys[i].id;if($('compite'))$('compite').innerHTML=compMsg()}
+ if(k==='f.problema')S.whys.forEach((w,j)=>{if(!w.padre&&$('q'+j))$('q'+j).textContent='¿'+question(j)});
  if(k.startsWith('esc.')&&$('escmsg'))$('escmsg').innerHTML=escMsg();
  if(k.startsWith('pruebas.')&&$('pmsg'))$('pmsg').innerHTML=pMsg();
  if(k.startsWith('ficha.')&&$('reqmsg'))$('reqmsg').innerHTML=reqMsg();
@@ -273,15 +316,17 @@ document.addEventListener('change',e=>{if(e.target.dataset.k&&!e.target.dataset.
  if(e.target.id==='restore'&&e.target.files[0]){const fr=new FileReader();fr.onload=()=>{try{const d=JSON.parse(fr.result);const arr=Array.isArray(d)?d:d.casos;if(!Array.isArray(arr))throw 0;const h=ls.get('rca5w.hist')||[];const ids=new Set(h.map(a=>a.id));const nuevos=arr.filter(a=>a&&a.f&&!ids.has(a.id));ls.set('rca5w.hist',[...nuevos,...h]);render();$('msg2').textContent=`Se agregaron ${nuevos.length} casos del respaldo.`}catch(err){$('msg2').textContent='El archivo no es un respaldo válido de esta app.'}};fr.readAsText(e.target.files[0])}});
 document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.go)return go(+b.dataset.go);
- if(b.dataset.open){const h=ls.get('rca5w.hist')||[];S=Object.assign(blank(),structuredClone(h[+b.dataset.open]));S.ficha=Object.assign(fichaBlank(),S.ficha||{});S.step=0;return go(0)}
+ if(b.dataset.child)return addNode(+b.dataset.child);
+ if(b.dataset.sib)return addNode(S.whys.find(w=>w.id===+b.dataset.sib).padre);
+ if(b.dataset.idea){S.act=+b.dataset.idea;sugOff=0;showSug();$('ai').scrollIntoView();return}
+ if(b.dataset.del){if(b.textContent!=='¿Quitar con sus ramas?'){b.textContent='¿Quitar con sus ramas?';return}return delNode(+b.dataset.del)}
+ if(b.dataset.open){const h=ls.get('rca5w.hist')||[];S=norm(Object.assign(blank(),{pieza:null,sis:null},structuredClone(h[+b.dataset.open])));S.ficha=Object.assign(fichaBlank(),S.ficha||{});S.step=0;return go(0)}
  if(b.dataset.rm){if(b.textContent!=='¿Seguro?'){b.textContent='¿Seguro?';return}const h=ls.get('rca5w.hist')||[];h.splice(+b.dataset.rm,1);ls.set('rca5w.hist',h);return render()}
  switch(b.id){
  case 'prev':return go(S.step-1);
  case 'next':return S.step>=6?reset():go(S.step+1);
  case 'ej':S=EJEMPLO();return go(0);
  case 'nuevo':if(b.textContent!=='¿Borrar lo actual?'){b.textContent='¿Borrar lo actual?';return}return reset();
- case 'add':S.whys.push({causa:'',evidencia:'',estado:'Por verificar'});render();$('i-whys-'+(S.whys.length-1)+'-causa')?.focus();return;
- case 'del':S.whys.pop();return render();
  case 'adda':S.acciones.push({tipo:'Correctiva',accion:'',resp:'',plazo:'',ind:''});return render();
  case 'dela':S.acciones.pop();return render();
  case 'copy':try{await navigator.clipboard.writeText(report());$('msg').textContent='Informe copiado.'}catch(err){$('msg').textContent='No se pudo copiar; selecciona el texto y cópialo a mano.'}return;
@@ -291,12 +336,12 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
  case 'csv':{const h=ls.get('rca5w.hist')||[];if(!h.length){$('msg2').textContent='Aún no hay casos para exportar.';return}const fn=`casos_causa_raiz_${new Date().toISOString().slice(0,10)}.csv`;save(fn,'\ufeff'+toCSV(h,!!S.opts?.priv),'text/csv');$('msg2').textContent=`Planilla con ${h.length} casos descargada.`;return}
  case 'bak':{const h=ls.get('rca5w.hist')||[];save(`respaldo_causa_raiz_${new Date().toISOString().slice(0,10)}.json`,JSON.stringify({app:'causa-raiz-5-porques',version:VER,exportado:new Date().toISOString(),casos:h},null,1),'application/json');$('msg2').textContent='Respaldo descargado. Guárdalo en tu correo o en tu nube.';return}}});
 function save(fn,data,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:type+';charset=utf-8'}));a.download=fn;document.body.append(a);a.click();a.remove()}
-const COLS=[['codigo','Código'],['registrado','Fecha de registro'],['version','Versión app'],['ficha.sector','Sector'],['ficha.region','Región'],['ficha.altitud','Altitud'],['ficha.proceso','Proceso'],['ficha.sistema','Sistema'],['ficha.clase','Clase de equipo'],['ficha.tipo','Tipo'],['ficha.fabricante','Fabricante'],['ficha.modelo','Modelo'],['ficha.kw','Potencia kW'],['ficha.rpm','Velocidad rpm'],['ficha.anio','Año puesta en servicio'],['ficha.subunidad','Subunidad'],['ficha.componente','Componente'],['f.criticidad','Criticidad'],['ficha.modoOp','Modo de operación'],['ficha.hd','Horas por día'],['ficha.dsem','Días por semana'],['ficha.horometro','Horas de operación al fallar'],['ficha.hInterv','Horas desde última intervención'],['ficha.fInterv','Fecha última intervención'],['ficha.carga','Carga habitual'],['ficha.fluido','Fluido o material'],['ficha.ambiente','Ambiente'],['ficha.respaldo','Respaldo instalado'],['ficha.estrategia','Estrategia vigente'],['ficha.freqPM','Frecuencia última PM'],['ficha.ultInterv','Tipo última intervención'],['ficha.quien','Quién mantiene'],['ficha.fechaFalla','Fecha de la falla'],['ficha.modoFalla','Modo de falla'],['ficha.mecanismo','Mecanismo'],['ficha.deteccion','Detección'],['ficha.efecto','Efecto en la operación'],['ficha.hDet','Horas de detención'],['ficha.hRep','Horas de reparación'],['ficha.repetida','Repetida'],['ficha.catCausa','Categoría causa raíz'],['ficha.causaCat','Causa del catálogo'],['ficha.tipoAccion','Tipo de acción'],['ficha.verif','Eficacia verificada'],['niveles','Niveles de porqués'],['pruebas','Pruebas de parada cumplidas'],['completo','Ficha completa']];
-const PRIV=[['f.tag','TAG'],['f.problema','Problema'],['raiz','Causa raíz (texto)'],['cadena','Cadena de porqués']];
+const COLS=[['codigo','Código'],['registrado','Fecha de registro'],['version','Versión app'],['ficha.sector','Sector'],['ficha.region','Región'],['ficha.altitud','Altitud'],['ficha.proceso','Proceso'],['ficha.sistema','Sistema'],['ficha.clase','Clase de equipo'],['ficha.tipo','Tipo'],['ficha.fabricante','Fabricante'],['ficha.modelo','Modelo'],['ficha.kw','Potencia kW'],['ficha.rpm','Velocidad rpm'],['ficha.anio','Año puesta en servicio'],['ficha.subunidad','Subunidad'],['ficha.componente','Componente'],['f.criticidad','Criticidad'],['ficha.modoOp','Modo de operación'],['ficha.hd','Horas por día'],['ficha.dsem','Días por semana'],['ficha.horometro','Horas de operación al fallar'],['ficha.hInterv','Horas desde última intervención'],['ficha.fInterv','Fecha última intervención'],['ficha.carga','Carga habitual'],['ficha.fluido','Fluido o material'],['ficha.ambiente','Ambiente'],['ficha.respaldo','Respaldo instalado'],['ficha.estrategia','Estrategia vigente'],['ficha.freqPM','Frecuencia última PM'],['ficha.ultInterv','Tipo última intervención'],['ficha.quien','Quién mantiene'],['ficha.fechaFalla','Fecha de la falla'],['ficha.modoFalla','Modo de falla'],['ficha.mecanismo','Mecanismo'],['ficha.deteccion','Detección'],['ficha.efecto','Efecto en la operación'],['ficha.hDet','Horas de detención'],['ficha.hRep','Horas de reparación'],['ficha.repetida','Repetida'],['ficha.catCausa','Categoría causa raíz'],['ficha.causaCat','Causa del catálogo'],['ficha.tipoAccion','Tipo de acción'],['ficha.verif','Eficacia verificada'],['pieza.fractura','Apariencia de fractura'],['niveles','Niveles de porqués'],['pruebas','Pruebas de parada cumplidas'],['completo','Ficha completa']];
+const PRIV=[['f.tag','TAG'],['f.problema','Problema'],['raiz','Causa raíz (texto)'],['cadena','Árbol de porqués']];
 function cell(v){v=Array.isArray(v)?v.join(', '):String(v??'');return /[;"\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}
 function toCSV(h,priv){const cols=priv?[...COLS,...PRIV]:COLS;const rows=[cols.map(c=>c[1]).join(';')];
- h.forEach(a=>{const c=Object.assign(blank(),a);c.ficha=Object.assign(fichaBlank(),a.ficha||{});const ws=(c.whys||[]).filter(w=>w.causa&&w.causa.trim());
-  const extra={niveles:ws.length,pruebas:(c.pruebas||[]).filter(Boolean).length,completo:reqMissing(c).length?'No':'Sí',raiz:ws.at(-1)?.causa||'',cadena:ws.map((w,i)=>`${i+1}. ${w.causa}`).join(' | ')};
+ h.forEach(a=>{const c=norm(Object.assign(blank(),{pieza:null,sis:null},a));c.ficha=Object.assign(fichaBlank(),a.ficha||{});const t=tree(c.whys).filter(x=>x.w.causa.trim());
+  const extra={niveles:Math.max(0,...t.map(x=>x.depth)),pruebas:(c.pruebas||[]).filter(Boolean).length,completo:reqMissing(c).length?'No':'Sí',raiz:roots(c.whys).map(x=>x.w.causa).join(' | '),cadena:t.map(x=>`${x.num} ${x.w.causa}`).join(' | ')};
   rows.push(cols.map(([k])=>cell(k in extra?extra[k]:getP(c,k))).join(';'))});return rows.join('\r\n')}
 function count(h,k){const m={};h.forEach(a=>{let v=getP(a,k);(Array.isArray(v)?v:[v]).forEach(x=>{if(x)m[x]=(m[x]||0)+1})});return Object.entries(m).sort((a,b)=>b[1]-a[1])}
 function bars(title,rows,n){if(!rows.length)return '';const max=rows[0][1];return `<div class="card"><h3>${title}</h3>${rows.slice(0,6).map(([k,v])=>`<div class="sbar"><span>${esc(k)}</span><span class="track"><span style="width:${Math.round(v/max*100)}%"></span></span><b>${v}</b></div>`).join('')}<p class="mut">De ${n} casos con este dato.</p></div>`}
@@ -374,22 +419,23 @@ const ORG=[
  ['El equipo no está bien seleccionado o diseñado para la condición real','Hoja de datos y criterios de selección frente a la condición real']];
 const ROOTISH=/procedimiento|plan de mantenimiento|plan\b|especificaci|capacitaci|gesti[oó]n del cambio|selecci[oó]n|dise[ñn]o|criterio|norma interna/i;
 let sugOff=0;
-function suggestions(){const ws=S.whys.filter(w=>w.causa.trim());const n=ws.length;const used=new Set(ws.map(w=>w.causa.trim().toLowerCase()));
+function actNode(){return S.whys.find(w=>w.id===S.act)||S.whys.at(-1)}
+function suggestions(){const ws=path(S.whys,actNode()).filter(w=>w.causa.trim());const n=ws.length;const used=new Set(S.whys.map(w=>w.causa.trim().toLowerCase()));
  const txt=[S.f.problema,S.f.sintoma,S.f.modo,S.f.tag,...ws.map(w=>w.causa)].join(' ');
  const comps=CAT.filter(c=>c.k.test(txt));const phys=(comps.length?comps.flatMap(c=>c.c):GEN);
  let pool=n<=1?phys:n===2?[...phys.slice(0,4),...ORG]:ORG;
  pool=pool.filter(([c])=>!used.has(c.toLowerCase()));
- return {comps:comps.map(c=>c.n),pool,rootish:n>0&&ROOTISH.test(ws.at(-1).causa)}}
+ return {comps:comps.map(c=>c.n),pool,n,rootish:n>0&&ROOTISH.test(ws.at(-1).causa)}}
 function showSug(){const box=$('sugs');const r=suggestions();if(!r.pool.length){box.innerHTML='<div class="warn">No hay más ideas en el catálogo para este nivel.</div>';return}
  const start=sugOff%r.pool.length;const list=[...r.pool,...r.pool].slice(start,start+Math.min(4,r.pool.length));
  box.innerHTML=(r.rootish?'<div class="good">La última causa ya apunta a un plan, procedimiento o especificación: puede ser la causa raíz. Revísala en Validación.</div>':'')+
- `<p class="mut">${r.comps.length?'Catálogo: '+esc(r.comps.join(', ')):'Catálogo general'}${S.whys.filter(w=>w.causa.trim()).length>=2?' y causas de gestión':''}. Son causas típicas a verificar, no conclusiones.</p>`+
- list.map(([c,e],i)=>`<div class="sug"><b>${esc(c)}</b><span class="mut">Verificar: ${esc(e)}</span><div class="bar" style="margin:8px 0 0"><button class="btn" data-use="${i}">Usar como siguiente porqué</button></div></div>`).join('');
- box.onclick=ev=>{const u=ev.target.closest('[data-use]');if(!u)return;const [c,e]=list[+u.dataset.use];let w=S.whys.at(-1);if(w.causa.trim()){w={causa:'',evidencia:'',estado:'Por verificar'};S.whys.push(w)}w.causa=c;w.evidencia='Por verificar: '+e;w.estado='Por verificar';sugOff=0;render()};
+ `<p class="mut">${r.comps.length?'Catálogo: '+esc(r.comps.join(', ')):'Catálogo general'}${r.n>=2?' y causas de gestión':''}. Son causas típicas a verificar, no conclusiones.</p>`+
+ list.map(([c,e],i)=>`<div class="sug"><b>${esc(c)}</b><span class="mut">Verificar: ${esc(e)}</span><div class="bar" style="margin:8px 0 0"><button class="btn" data-use="${i}">Usar esta causa</button></div></div>`).join('');
+ box.onclick=ev=>{const u=ev.target.closest('[data-use]');if(!u)return;const [c,e]=list[+u.dataset.use];let w=actNode();if(w.causa.trim()){const p=w.id;w=kids(S.whys,p).find(x=>!x.causa.trim());if(!w){w=nodo(Math.max(...S.whys.map(x=>x.id))+1,p);S.whys.push(w)}}S.act=w.id;w.causa=c;w.evidencia='Por verificar: '+e;w.estado='Por verificar';sugOff=0;render()};
  $('sug').textContent='Otras ideas';sugOff+=4}
 
 
-function start(d){$('copy-line').textContent=`© 2026 ${AUTOR}. Todos los derechos reservados. Prototipo ${VER}.`;const saved=d&&d.f?d:ls.get('rca5w.actual');if(saved&&saved.f){S=Object.assign(blank(),saved);S.ficha=Object.assign(fichaBlank(),saved.ficha||{});S.step=Math.min(S.step||0,LAST)}render();
+function start(d){$('copy-line').textContent=`© 2026 ${AUTOR}. Todos los derechos reservados. Prototipo ${VER}.`;const saved=d&&d.f?d:ls.get('rca5w.actual');if(saved&&saved.f){S=norm(Object.assign(blank(),{pieza:null,sis:null},saved));S.ficha=Object.assign(fichaBlank(),saved.ficha||{});S.step=Math.min(S.step||0,LAST)}render();
 }
 start({});
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});

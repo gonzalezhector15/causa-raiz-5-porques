@@ -1,5 +1,5 @@
-// Causa raíz 5 porqués · Prototipo v1.1 · Guarda la app para usarla sin conexión.
-const CACHE='causa-raiz-v1.1';
+// Causa raíz 5 porqués · Prototipo v1.2 · Guarda la app para usarla sin conexión.
+const CACHE='causa-raiz-v1.2';
 const FILES=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./apple-touch-icon.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))));self.clients.claim()});

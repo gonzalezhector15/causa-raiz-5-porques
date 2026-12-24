@@ -1,10 +1,19 @@
-# Causa raíz 5 porqués · Prototipo v1.1
+# Causa raíz 5 porqués · Prototipo v1.2
 
 App web instalable para análisis de causa raíz con la técnica de los 5 porqués en mantenimiento industrial. Funciona en Android, iPhone y PC, sin cuenta y sin conexión una vez instalada.
 
 **Prototipo en desarrollo.** Se entrega tal cual, sin garantías. No reemplaza la inspección en terreno, el juicio del especialista ni los procedimientos de seguridad de la planta.
 
 © 2026 Ingeniero Héctor González Centeno. Todos los derechos reservados. Ver [LICENSE.md](LICENSE.md).
+
+## Novedades de la versión 1.2
+
+- **Árbol de causas** en vez de cadena única, con tipo de causa (física, humana, latente).
+- **Método de verificación y confianza** por cada causa.
+- **Pieza fallada**: preservación, fotos y apariencia de la fractura.
+- **Preguntas según el componente**: rodamientos, bombas, transmisiones, uniones apernadas y fracturas.
+- **Capa sistémica**: qué control debió impedir la falla y por qué no actuó.
+- Aviso sobre el límite de los 5 porqués.
 
 ## Novedades de la versión 1.1
 
