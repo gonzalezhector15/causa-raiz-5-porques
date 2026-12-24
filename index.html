@@ -250,7 +250,7 @@ function question(i){const p=S.whys.find(x=>x.id===S.whys[i].padre);if(!p)return
 
 const V=[
 ()=>`<h1>Encuadre del problema</h1><p class="mut">Describe lo que se vio, no lo que se supone. Con los cinco primeros campos ya puedes avanzar.</p>
-<div class="card"><label for="ejsel">Casos de ejemplo</label><select id="ejsel">${INFO.map((x,i)=>`<option value="${i}"${S.ej===i+1?' selected':''}>${esc(x.t)}</option>`).join('')}</select><div class="bar" style="margin-bottom:0"><button class="btn s" id="ej">Cargar ejemplo</button></div><p class="mut">Cargar un ejemplo reemplaza lo que está en pantalla. Los ejemplos no cuentan en las estadísticas.</p></div>${ejInfo()}
+<div class="card"><label for="ejsel">Casos de ejemplo</label><select id="ejsel">${INFO.map((x,i)=>`<option value="${i}"${S.ej===i+1?' selected':''}>${esc(x.t)}</option>`).join('')}</select><div class="bar" style="margin-bottom:0"><button class="btn s" id="ej">Cargar ejemplo</button></div><p id="ejmsg" aria-live="polite"></p><p class="mut">Al elegir un ejemplo se carga en pantalla; si tenías un análisis propio, se guarda en Mis casos. Los ejemplos no cuentan en las estadísticas.</p></div>${ejInfo()}
 <div class="card">${fld('f.problema','Problema',{area:1,ph:'Qué, dónde, cuándo, cuánto',hint:'una frase'})}${fld('f.sintoma','Síntoma observado',{area:1,ph:'Vibración, ruido, temperatura, fuga…'})}
 <div class="row">${fld('f.tag','Equipo (TAG)',{ph:'P-201'})}${fld('f.area','Área o sistema',{ph:'Planta de agua'})}</div>
 <div class="row">${fld('f.cuando','Cuándo ocurrió',{ph:'Fecha, hora, turno'})}${fld('f.consecuencia','Consecuencia',{ph:'Horas de detención, costo'})}</div></div>
@@ -371,6 +371,11 @@ $('nav').querySelector('.on')?.scrollIntoView?.({inline:'center',block:'nearest'
 persist()}
 function go(i){S.step=Math.max(0,Math.min(LAST,i));render();scrollTo({top:0})}
 function reset(){S=blank();go(0)}
+/* Carga el ejemplo de inmediato. Si hay un análisis propio en pantalla, antes lo guarda en Mis casos. */
+function cargarEjemplo(i){const propio=!S.ej&&S.f.problema!==EJEMPLO().f.problema&&!!(S.f.problema||S.whys.some(w=>w.causa)||S.comentarios.some(c=>c.texto));
+ if(propio){const h=ls.get('rca5w.hist')||[];const j=h.findIndex(a=>a.id===S.id);const c=structuredClone(S);if(j>=0)h[j]=c;else h.unshift(c);ls.set('rca5w.hist',h)}
+ S=EJEMPLOS[i]();go(0);
+ $('ejmsg').textContent='Ejemplo cargado.'+(propio?' Tu análisis anterior quedó guardado en Mis casos.':'')}
 
 document.addEventListener('input',e=>{const mk=e.target.dataset.m;if(mk){const arr=getP(S,mk)||[];const v=e.target.value;setP(S,mk,e.target.checked?[...new Set([...arr,v])]:arr.filter(x=>x!==v));return persist()}
  const k=e.target.dataset.k;if(!k)return;setP(S,k,e.target.type==='checkbox'?e.target.checked:e.target.value);
@@ -382,7 +387,8 @@ document.addEventListener('input',e=>{const mk=e.target.dataset.m;if(mk){const a
  if(k.startsWith('ficha.')&&$('reqmsg'))$('reqmsg').innerHTML=reqMsg();
  if(e.target.dataset.rr&&e.type==='change'){S.ficha.tipo='';S.ficha.subunidad='';const y=scrollY;render();scrollTo({top:y})}
  persist()});
-document.addEventListener('change',e=>{if(e.target.dataset.k&&!e.target.dataset.rr&&e.target.type!=='checkbox'){setP(S,e.target.dataset.k,e.target.value);if($('reqmsg'))$('reqmsg').innerHTML=reqMsg();persist()}
+document.addEventListener('change',e=>{if(e.target.id==='ejsel')return cargarEjemplo(+e.target.value);
+ if(e.target.dataset.k&&!e.target.dataset.rr&&e.target.type!=='checkbox'){setP(S,e.target.dataset.k,e.target.value);if($('reqmsg'))$('reqmsg').innerHTML=reqMsg();persist()}
  if(e.target.dataset.rr){setP(S,e.target.dataset.k,e.target.value);S.ficha.tipo='';S.ficha.subunidad='';const y=scrollY;render();scrollTo({top:y});return}
  if(e.target.id==='restore'&&e.target.files[0]){const fr=new FileReader();fr.onload=()=>{try{const d=JSON.parse(fr.result);const arr=Array.isArray(d)?d:d.casos;if(!Array.isArray(arr))throw 0;const h=ls.get('rca5w.hist')||[];const ids=new Set(h.map(a=>a.id));const nuevos=arr.filter(a=>a&&a.f&&!ids.has(a.id));ls.set('rca5w.hist',[...nuevos,...h]);render();$('msg2').textContent=`Se agregaron ${nuevos.length} casos del respaldo.`}catch(err){$('msg2').textContent='El archivo no es un respaldo válido de esta app.'}};fr.readAsText(e.target.files[0])}});
 document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
@@ -396,7 +402,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
  switch(b.id){
  case 'prev':return go(S.step-1);
  case 'next':return S.step>=6?reset():go(S.step+1);
- case 'ej':{const i=+$('ejsel').value;const sucio=!S.ej&&(S.f.problema||S.whys.some(w=>w.causa));if(sucio&&b.textContent!=='¿Reemplazar lo actual?'){b.textContent='¿Reemplazar lo actual?';return}S=EJEMPLOS[i]();return go(0)}
+ case 'ej':return cargarEjemplo(+$('ejsel').value);
  case 'nuevo':if(b.textContent!=='¿Borrar lo actual?'){b.textContent='¿Borrar lo actual?';return}return reset();
  case 'addc':S.comentarios.push(comBlank());render();$('i-comentarios-'+(S.comentarios.length-1)+'-texto')?.focus();return;
  case 'delc':if(S.comentarios.at(-1).texto.trim()&&b.textContent!=='¿Quitar el comentario?'){b.textContent='¿Quitar el comentario?';return}S.comentarios.pop();return render();
