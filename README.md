@@ -15,6 +15,7 @@ App web instalable para análisis de causa raíz con la técnica de los 5 porqu�
 - **Capa sistémica**: qué control debió impedir la falla y por qué no actuó.
 - Aviso sobre el límite de los 5 porqués.
 - **Comentarios** de técnicos, gerencia y otros, incluidos en el informe.
+- **Casos de ejemplo**: cuatro resumidos de publicaciones reales y uno ilustrativo.
 
 ## Novedades de la versión 1.1
 

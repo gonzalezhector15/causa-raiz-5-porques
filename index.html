@@ -128,7 +128,7 @@ const sisBlank=()=>({control:'',porque:'',info:''});
 function norm(c){const w=Array.isArray(c.whys)&&c.whys.length?c.whys:[{}];const seen=new Set([0]);
  const ok=w.every(x=>{const r=Number.isInteger(x.id)&&x.id>0&&!seen.has(x.id)&&seen.has(x.padre);if(r)seen.add(x.id);return r});
  c.whys=w.map((x,i)=>nodo(ok?x.id:i+1,ok?x.padre:i,{causa:x.causa||'',evidencia:x.evidencia||'',estado:x.estado||'Por verificar',tipo:x.tipo||'',metodo:x.metodo||'',confianza:x.confianza||''}));
- c.pieza=Object.assign(piezaBlank(),c.pieza||{});c.sis=Object.assign(sisBlank(),c.sis||{});
+ c.pieza=Object.assign(piezaBlank(),c.pieza||{});c.sis=Object.assign(sisBlank(),c.sis||{});c.ej=INFO[c.ej-1]?Number(c.ej):0;
  c.comentarios=(Array.isArray(c.comentarios)&&c.comentarios.length?c.comentarios:[{}]).map(x=>({...comBlank(),rol:String(x?.rol||''),nombre:String(x?.nombre||''),texto:String(x?.texto||''),fecha:String(x?.fecha||comBlank().fecha)}));return c}
 const vivo=w=>w.causa.trim()&&w.estado!=='Descartado';
 const kids=(ws,id)=>ws.filter(w=>w.padre===id);
@@ -142,7 +142,7 @@ const compite=ws=>[0,...ws.map(w=>w.id)].some(id=>kids(ws,id).filter(vivo).lengt
 const blank=()=>({id:Date.now().toString(36),codigo:code(),registrado:new Date().toISOString().slice(0,10),version:VER,created:new Date().toLocaleDateString('es-CL'),step:0,ficha:fichaBlank(),
  f:{tag:'',area:'',problema:'',sintoma:'',cuando:'',consecuencia:'',criticidad:'B',modo:'',historial:'',cambios:'',contencion:'',equipo:''},
  esc:{critA:false,repite:false,varias:false},
- whys:[nodo(1,0)],pieza:piezaBlank(),sis:sisBlank(),comentarios:[comBlank()],act:1,
+ whys:[nodo(1,0)],pieza:piezaBlank(),ej:0,sis:sisBlank(),comentarios:[comBlank()],act:1,
  pruebas:[false,false,false],
  acciones:[{tipo:'Contención',accion:'',resp:'',plazo:'',ind:''},{tipo:'Correctiva',accion:'',resp:'',plazo:'',ind:''},{tipo:'Preventiva',accion:'',resp:'',plazo:'',ind:''}],
  eficacia:{ind:'',meta:'',fecha:''},leccion:'',opts:{priv:false}});
@@ -165,6 +165,61 @@ const EJEMPLO=()=>norm({...blank(),
  eficacia:{ind:'Fallas de rodamiento por lubricación en P-201',meta:'Cero en 12 meses',fecha:'Revisión a los 6 meses'},
  leccion:'Una plantilla genérica en el CMMS repite el mismo error en muchos equipos; revisar todas las bombas cargadas con ella.',
  ficha:{...fichaBlank(),sector:'Agua y saneamiento',proceso:'Bombeo de líquidos',sistema:'Impulsión de agua',clase:'Bomba centrífuga',tipo:'Horizontal',fabricante:'(ejemplo)',subunidad:'Unidad de bombeo',componente:'Rodamiento',modoOp:'Continuo',fInterv:'2026-09-02',respaldo:'Sí',estrategia:'Preventivo por tiempo',ultInterv:'Cambio de componente',fechaFalla:'2026-12-18',modoFalla:'Vibración alta',mecanismo:'Fatiga',deteccion:'Alarma',efecto:'Sin efecto inmediato',hDet:'6',repetida:'3 o más veces en 12 meses',catCausa:'Gestión u organización',causaCat:'La tarea no está en el plan de mantenimiento o su frecuencia no es la adecuada',tipoAccion:'Elimina la causa',verif:'Pendiente'}});
+
+/* Casos de ejemplo. Del 2 al 5 resumen publicaciones reales; lo marcado «Hipótesis del ejemplo» NO está en la fuente. */
+const INFO=[
+ {t:'Bomba P-201: rodamiento (ilustrativo, inventado)',lente:'Recorrido completo del método con un árbol de causas.',nota:'No es un caso real.'},
+ {t:'Eje de bomba de refrigeración en un buque (publicado)',ref:'«Fracture analysis of a cooling water pump shaft», MATEC Web of Conferences 188, 2018.',url:'https://doi.org/10.1051/matecconf/201818804022',lente:'Lectura de la fractura (enfoque de Turcott).',nota:'La causa latente es hipótesis del ejemplo. Resumido del resumen publicado del artículo.'},
+ {t:'Eje de polea de correa transportadora en minería (publicado)',ref:'C. M. Bertholdi y G. Tressia, «Investigation of failures in a belt conveyor shaft coupled by an expansion ring», Tribology in Industry, 2026.',url:'https://doi.org/10.24874/ti.2171.04.26.06',lente:'Hipótesis confirmadas y descartadas (enfoque de Latino).',nota:'La causa latente es hipótesis del ejemplo. Ojo: la fuente propone reemplazar el eje dentro de unos 408 días, pero informa un tiempo medio hasta la falla de unos 345 días; revisa ese plazo antes de usarlo.'},
+ {t:'Rodamiento de motor con variador en climatización (publicado)',ref:'S. Kumar, columna sobre descargas eléctricas en motores con variador, Hydrocarbon Processing, noviembre 2025.',url:'https://read.nxtbook.com/gulf_energy_information/hydrocarbon_processing/november_2025/column_mri_kumar.html',lente:'Preguntas propias del componente (enfoque de Riddell).',nota:'La causa latente y el descarte de la lubricación son lectura del ejemplo.'},
+ {t:'Tornillos del motor de un puente grúa (publicado)',ref:'C. J. Czajkowski, «Failure of a 20 ton polar crane motor by bolt fatigue», Journal of Failure Analysis and Prevention 22, 2022.',url:'https://doi.org/10.1007/s11668-022-01508-4',lente:'Control que debió impedir la falla (enfoque de Leveson) y uniones apernadas.',nota:'Las causas latentes son hipótesis del ejemplo. Un evento así exige además la investigación formal de incidentes de la empresa.'}];
+const HIP='Hipótesis del ejemplo: ';
+/* [id, padre, causa, evidencia, estado, tipo, método, confianza 0 a 2 o -1] */
+const arbol=rows=>rows.map(([i,p,c,e,st,t,m,k])=>nodo(i,p,{causa:c,evidencia:e,estado:st,tipo:t,metodo:m,confianza:CONF[k]||''}));
+const acc=rows=>rows.map(([tipo,accion])=>({tipo,accion,resp:'',plazo:'',ind:''}));
+function caso(n,d){const b=blank();return norm({...b,ej:n+1,f:{...b.f,...d.f},ficha:{...b.ficha,...d.ficha},esc:{...b.esc,...d.esc},pieza:{...b.pieza,fractura:d.fractura||''},sis:{...b.sis,...d.sis},whys:arbol(d.arbol),acciones:acc(d.acc),leccion:d.leccion||''})}
+const EJEMPLOS=[()=>({...EJEMPLO(),ej:1}),
+()=>caso(1,{fractura:'Parece fatiga',esc:{repite:true},
+ f:{problema:'Rotura del eje de la bomba centrífuga de agua de refrigeración del motor de un buque portacontenedores',sintoma:'Eje fracturado',historial:'Seis fallas de eje en la misma bomba; se analizaron las dos últimas',cambios:'Ejes fabricados a bordo en AISI 304'},
+ ficha:{proceso:'Bombeo de líquidos',clase:'Bomba centrífuga',componente:'Eje',modoFalla:'Rotura',mecanismo:'Fatiga'},
+ arbol:[[1,0,'Fatiga por torsión iniciada en el chavetero del lado de la hélice','Inspección visual, microscopía y análisis por elementos finitos','Confirmado','Física','Fractografía y simulación',0],
+  [2,1,'Material inadecuado: baja dureza y grano austenítico grueso','Ensayos de dureza, microscopía y análisis químico','Confirmado','Física','Ensayos de laboratorio',0],
+  [3,1,'Mecanizado deficiente','Señalado por los autores como causa principal junto con el material','Confirmado','Física','Inspección de la pieza',1],
+  [4,2,HIP+'los ejes se fabrican a bordo sin especificación de material ni control de recepción','Por verificar: especificación, certificados y registro de fabricación','Por verificar','Latente','Revisión documental',-1]],
+ acc:[['Correctiva','Revisar la selección del material y la calidad del mecanizado del eje'],['Preventiva',HIP+'exigir especificación, plano y certificado para todo eje fabricado a bordo']],
+ leccion:'Si la pieza se repite, analiza la pieza rota antes de fabricar otra igual.'}),
+()=>caso(2,{fractura:'Parece fatiga',esc:{repite:true},
+ f:{problema:'Fractura del eje de una polea de correa transportadora bajo el anillo de expansión; cuatro ejes rotos en el mismo lugar',sintoma:'Desvío lateral de la correa al fracturarse el eje',consecuencia:'Línea única entre la mina y la planta',historial:'Cuatro fracturas; tiempo medio hasta la falla de unos 345 días'},
+ ficha:{sector:'Minería',proceso:'Transporte de sólidos',clase:'Transportador',subunidad:'Poleas y rodillos',componente:'Eje',modoFalla:'Rotura',mecanismo:'Fatiga'},
+ arbol:[[1,0,'Grieta de fatiga iniciada en la superficie del eje, en la zona de contacto con el anillo','Líquidos penetrantes, marcas de playa y de trinquete','Confirmado','Física','Fractografía',0],
+  [2,1,'Fatiga por fretting: microdeslizamiento bajo alta presión de contacto','Microfisuras, deformación plástica y uniones adhesivas al microscopio electrónico','Confirmado','Física','Microscopía electrónica',0],
+  [3,1,'Material fuera de especificación','Composición y propiedades corresponden a SAE 4340','Descartado','Física','Análisis químico y ensayos mecánicos',0],
+  [4,1,'Contaminación con partículas de mineral en la interfaz','No se observaron partículas','Descartado','Física','Microscopía electrónica',0],
+  [5,2,'El contacto muy localizado del anillo actúa como concentrador de tensiones','Cálculo analítico de tensiones; la fuente no usó elementos finitos','Confirmado','Física','Cálculo analítico',1],
+  [6,5,HIP+'el criterio de diseño o selección del anillo no considera la fatiga por fretting','Por verificar: memoria de cálculo y especificación del conjunto','Por verificar','Latente','Revisión documental',-1]],
+ acc:[['Contención','Reemplazo preventivo del eje dentro de su vida estimada (unos 408 días; ver la advertencia del ejemplo)'],['Contención','Inspeccionar a intervalos menores de 7 días (estimación de orden de magnitud de la fuente)'],['Correctiva','Mejorar el ajuste, el acabado superficial o el diseño del anillo de expansión']],
+ leccion:'Una falla repetida en el mismo punto apunta al diseño de la unión más que a la calidad de un eje.'}),
+()=>caso(3,{esc:{repite:true},
+ f:{problema:'Falla repetida del rodamiento lado acople en un motor con variador de una unidad de climatización',sintoma:'Ruido y vibración alta; grasa ennegrecida',historial:'Primera falla en enero de 2024 y segunda en abril de 2024',contencion:'Bajar la velocidad del ventilador afectado y pasar carga a ventiladores sin variador'},
+ ficha:{sector:'Química',proceso:'Ventilación y climatización',clase:'Motor eléctrico',tipo:'Con variador de frecuencia',subunidad:'Rodamientos',componente:'Rodamiento',modoFalla:'Vibración alta',mecanismo:'Falla eléctrica',deteccion:'Monitoreo de condición'},
+ arbol:[[1,0,'Rodamiento dañado por acanaladura eléctrica','Acanaladura profunda al desarmar; 558 descargas en 30 s medidas en el lado opuesto al acople','Confirmado','Física','Inspección y detector de descargas',0],
+  [2,1,'Corriente por el eje sin rodamientos aislados','La fuente lo establece como causa raíz','Confirmado','Física','Medición de descargas',0],
+  [3,1,'Lubricación deficiente','La reengrasada no corrigió la vibración','Descartado','Física','Reengrase y nueva medición',1],
+  [4,2,'Operación continua a plena carga y velocidad sin protección','Condición de operación descrita en la fuente','Confirmado','Física','Datos de operación',1],
+  [5,2,HIP+'la recomendación de aislar los rodamientos tras la primera falla no tuvo responsable ni seguimiento','Por verificar: OT y registro de recomendaciones','Por verificar','Latente','Revisión documental',-1]],
+ acc:[['Correctiva','Montar rodamiento aislado en el lado acople'],['Preventiva','Extender los rodamientos aislados a los motores con variador'],['Preventiva','Controlar las descargas en los motores que trabajan a plena velocidad']],
+ leccion:'Si el rodamiento vuelve a fallar con alineación y grasa correctas, revisa las corrientes por el eje.'}),
+()=>caso(4,{fractura:'Parece fatiga',esc:{critA:true},
+ f:{criticidad:'A',problema:'Caída del motor de un puente grúa polar de 20 t mientras izaba 3.400 kg',sintoma:'Fugas de aceite observadas cada año antes de la falla',consecuencia:'Caída del motor cerca de los trabajadores; la fuente no informa lesionados',historial:'Motor retirado, reparado y reinstalado dos años antes'},
+ ficha:{clase:'Otro',componente:'Otro',modoFalla:'Rotura',mecanismo:'Fatiga'},
+ sis:{control:HIP+'torque especificado y verificado al reinstalar el motor',porque:'Por verificar',info:HIP+'no se relacionó la fuga de aceite con una unión suelta'},
+ arbol:[[1,0,'Siete de ocho tornillos que sujetaban la carcasa del motor fallaron por fatiga en flexión','Examen de la placa adaptadora, la carcasa y los tornillos','Confirmado','Física','Análisis de la fractura',0],
+  [2,1,'Apriete insuficiente de los tornillos','La fuente lo señala como causa probable, no probada','Por verificar','Física','Revisión de torque y marcas de asiento',1],
+  [3,2,HIP+'la reinstalación se hizo sin torque especificado ni registrado','Por verificar: procedimiento y OT de la reparación','Por verificar','Latente','Revisión documental',-1],
+  [4,1,HIP+'las fugas de aceite anuales no se trataron como señal de alerta','Por verificar: avisos e inspecciones anteriores','Por verificar','Latente','Revisión documental',-1]],
+ acc:[['Correctiva',HIP+'definir y registrar el torque de apriete al reinstalar'],['Preventiva',HIP+'revisar el apriete de motores de puentes grúa reinstalados']],
+ leccion:'Una fuga repetida puede avisar una unión que se está soltando.'})];
+function ejInfo(){const x=INFO[S.ej-1];if(!x)return '';return `<div class="card"><h3>Caso de ejemplo</h3><div class="q">${esc(x.t)}</div><p>${esc(x.lente)}</p>${x.ref?`<p class="mut">Fuente: <a href="${x.url}" target="_blank" rel="noopener">${esc(x.ref)}</a></p>`:''}<div class="warn">${esc(x.nota)}</div></div>`}
 
 let S=blank(),downloads=null,saveT=0;
 const $=id=>document.getElementById(id);
@@ -195,6 +250,7 @@ function question(i){const p=S.whys.find(x=>x.id===S.whys[i].padre);if(!p)return
 
 const V=[
 ()=>`<h1>Encuadre del problema</h1><p class="mut">Describe lo que se vio, no lo que se supone. Con los cinco primeros campos ya puedes avanzar.</p>
+<div class="card"><label for="ejsel">Casos de ejemplo</label><select id="ejsel">${INFO.map((x,i)=>`<option value="${i}"${S.ej===i+1?' selected':''}>${esc(x.t)}</option>`).join('')}</select><div class="bar" style="margin-bottom:0"><button class="btn s" id="ej">Cargar ejemplo</button></div><p class="mut">Cargar un ejemplo reemplaza lo que está en pantalla. Los ejemplos no cuentan en las estadísticas.</p></div>${ejInfo()}
 <div class="card">${fld('f.problema','Problema',{area:1,ph:'Qué, dónde, cuándo, cuánto',hint:'una frase'})}${fld('f.sintoma','Síntoma observado',{area:1,ph:'Vibración, ruido, temperatura, fuga…'})}
 <div class="row">${fld('f.tag','Equipo (TAG)',{ph:'P-201'})}${fld('f.area','Área o sistema',{ph:'Planta de agua'})}</div>
 <div class="row">${fld('f.cuando','Cuándo ocurrió',{ph:'Fecha, hora, turno'})}${fld('f.consecuencia','Consecuencia',{ph:'Horas de detención, costo'})}</div></div>
@@ -203,7 +259,7 @@ ${chk('pieza.preservada','Pieza preservada y rotulada')}${chk('pieza.fotos','Fot
 <h2>Contexto opcional</h2><div class="card"><div class="row">${fld('f.criticidad','Criticidad',{sel:['A','B','C']})}${fld('f.modo','Modo de falla',{hint:'ISO 14224',ph:'Vibración anormal, fuga…'})}</div>
 ${fld('f.historial','Historial de fallas y OT',{area:1})}${fld('f.cambios','Cambios recientes',{area:1,ph:'Proveedor, lubricante, procedimiento, operación'})}
 ${fld('f.contencion','Contención inmediata',{area:1,ph:'Qué se hizo para seguir operando'})}${fld('f.equipo','Equipo de análisis',{ph:'Quiénes participan'})}</div>
-<div class="bar"><button class="btn s" id="ej">Cargar ejemplo</button><button class="btn" id="nuevo">Nuevo análisis</button></div>
+<div class="bar"><button class="btn" id="nuevo">Nuevo análisis</button></div>
 <p class="mut">Si hay personas expuestas a energía, presión, temperatura o químicos, aplica primero el bloqueo y los permisos de trabajo de la planta.</p>`,
 ()=>{const fc=S.ficha.clase;return `<h1>Ficha del equipo y la falla</h1><p class="mut">Estos datos ordenan tus casos y permiten comparar fallas entre equipos, marcas y condiciones de uso. Los campos con * son obligatorios para las estadísticas; el resto suma, pero puedes dejarlo en blanco.</p>
 <div id="reqmsg">${reqMsg()}</div>
@@ -287,6 +343,7 @@ function pMsg(){const n=S.pruebas.filter(Boolean).length;return n===3?'<div clas
 
 function report(){const f=S.f,L=[],t=tree(S.whys).filter(x=>x.w.causa.trim()),rs=roots(S.whys);
 L.push('INFORME DE ANÁLISIS DE CAUSA RAÍZ (ÁRBOL DE PORQUÉS)'+(needEsc()?' — PRELIMINAR, se recomienda RCFA':''),'');
+const x=INFO[S.ej-1];if(x)L.push('CASO DE EJEMPLO: '+x.t,x.ref?'Fuente: '+x.ref+' '+x.url:'',x.nota,'');
 L.push('1. IDENTIFICACIÓN',`Fecha: ${S.created}`,`Equipo: ${f.tag||'-'}   Área: ${f.area||'-'}   Criticidad: ${f.criticidad}`,`Equipo de análisis: ${f.equipo||'-'}`,'');
 const fi=S.ficha||{};const fl=[['Sector',fi.sector],['Proceso',fi.proceso],['Sistema',fi.sistema],['Clase',[fi.clase,fi.tipo].filter(Boolean).join(', ')],['Fabricante y modelo',[fi.fabricante,fi.modelo].filter(Boolean).join(' ')],['Potencia y velocidad',[fi.kw&&fi.kw+' kW',fi.rpm&&fi.rpm+' rpm'].filter(Boolean).join(', ')],['Subunidad y componente',[fi.subunidad,fi.componente].filter(Boolean).join(' / ')],['Operación',[fi.modoOp,fi.hd&&fi.hd+' h/día',fi.dsem&&fi.dsem+' días/semana',fi.carga&&'carga '+fi.carga].filter(Boolean).join(', ')],['Horas de operación al fallar',fi.horometro],['Desde la última intervención',fi.hInterv?fi.hInterv+' h':fi.fInterv],['Condiciones',[...(fi.fluido||[]),...(fi.ambiente||[])].join(', ')],['Mantenimiento',[fi.estrategia,fi.freqPM,fi.ultInterv&&'última: '+fi.ultInterv,fi.quien].filter(Boolean).join(', ')],['Falla',[fi.fechaFalla,fi.modoFalla,fi.mecanismo,fi.deteccion&&'detectada por: '+fi.deteccion,fi.efecto].filter(Boolean).join(', ')],['Detención y reparación',[fi.hDet&&fi.hDet+' h detención',fi.hRep&&fi.hRep+' h reparación'].filter(Boolean).join(', ')],['Repetición',fi.repetida],['Categoría de la causa raíz',fi.catCausa]].filter(x=>x[1]);
 if(fl.length){L.push('1b. FICHA DEL EQUIPO Y LA FALLA',...fl.map(([a,b])=>`${a}: ${b}`),`Código de caso: ${S.codigo||'-'}`,'')}
@@ -339,7 +396,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
  switch(b.id){
  case 'prev':return go(S.step-1);
  case 'next':return S.step>=6?reset():go(S.step+1);
- case 'ej':S=EJEMPLO();return go(0);
+ case 'ej':{const i=+$('ejsel').value;const sucio=!S.ej&&(S.f.problema||S.whys.some(w=>w.causa));if(sucio&&b.textContent!=='¿Reemplazar lo actual?'){b.textContent='¿Reemplazar lo actual?';return}S=EJEMPLOS[i]();return go(0)}
  case 'nuevo':if(b.textContent!=='¿Borrar lo actual?'){b.textContent='¿Borrar lo actual?';return}return reset();
  case 'addc':S.comentarios.push(comBlank());render();$('i-comentarios-'+(S.comentarios.length-1)+'-texto')?.focus();return;
  case 'delc':if(S.comentarios.at(-1).texto.trim()&&b.textContent!=='¿Quitar el comentario?'){b.textContent='¿Quitar el comentario?';return}S.comentarios.pop();return render();
@@ -349,7 +406,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
  case 'dl':try{const fn=`RCA_${(S.f.tag||'equipo').replace(/[^\w-]+/g,'_')}.txt`;if(!downloads){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([report()],{type:'text/plain'}));a.download=fn;document.body.append(a);a.click();a.remove();$('msg').textContent='Archivo descargado.';return}await downloads.save({filename:`RCA_${(S.f.tag||'equipo').replace(/[^\w-]+/g,'_')}.txt`,data:report()});$('msg').textContent='Archivo descargado.'}catch(err){$('msg').textContent='No se descargó el archivo.'}return;
  case 'save':{const h=ls.get('rca5w.hist')||[];const i=h.findIndex(a=>a.id===S.id);const c=structuredClone(S);if(i>=0)h[i]=c;else h.unshift(c);ls.set('rca5w.hist',h.slice(0,500));const m=reqMissing(S).length;$('msg').textContent=m?`Guardado en Mis casos. Faltan ${m} campos obligatorios de la ficha.`:'Guardado en Mis casos, con la ficha completa.';return}
  case 'sug':return showSug();
- case 'csv':{const h=ls.get('rca5w.hist')||[];if(!h.length){$('msg2').textContent='Aún no hay casos para exportar.';return}const fn=`casos_causa_raiz_${new Date().toISOString().slice(0,10)}.csv`;save(fn,'\ufeff'+toCSV(h,!!S.opts?.priv),'text/csv');$('msg2').textContent=`Planilla con ${h.length} casos descargada.`;return}
+ case 'csv':{const h=(ls.get('rca5w.hist')||[]).filter(a=>!a.ej);if(!h.length){$('msg2').textContent='Aún no hay casos propios para exportar (los ejemplos no se incluyen).';return}const fn=`casos_causa_raiz_${new Date().toISOString().slice(0,10)}.csv`;save(fn,'\ufeff'+toCSV(h,!!S.opts?.priv),'text/csv');$('msg2').textContent=`Planilla con ${h.length} casos descargada.`;return}
  case 'bak':{const h=ls.get('rca5w.hist')||[];save(`respaldo_causa_raiz_${new Date().toISOString().slice(0,10)}.json`,JSON.stringify({app:'causa-raiz-5-porques',version:VER,exportado:new Date().toISOString(),casos:h},null,1),'application/json');$('msg2').textContent='Respaldo descargado. Guárdalo en tu correo o en tu nube.';return}}});
 function save(fn,data,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:type+';charset=utf-8'}));a.download=fn;document.body.append(a);a.click();a.remove()}
 const COLS=[['codigo','Código'],['registrado','Fecha de registro'],['version','Versión app'],['ficha.sector','Sector'],['ficha.region','Región'],['ficha.altitud','Altitud'],['ficha.proceso','Proceso'],['ficha.sistema','Sistema'],['ficha.clase','Clase de equipo'],['ficha.tipo','Tipo'],['ficha.fabricante','Fabricante'],['ficha.modelo','Modelo'],['ficha.kw','Potencia kW'],['ficha.rpm','Velocidad rpm'],['ficha.anio','Año puesta en servicio'],['ficha.subunidad','Subunidad'],['ficha.componente','Componente'],['f.criticidad','Criticidad'],['ficha.modoOp','Modo de operación'],['ficha.hd','Horas por día'],['ficha.dsem','Días por semana'],['ficha.horometro','Horas de operación al fallar'],['ficha.hInterv','Horas desde última intervención'],['ficha.fInterv','Fecha última intervención'],['ficha.carga','Carga habitual'],['ficha.fluido','Fluido o material'],['ficha.ambiente','Ambiente'],['ficha.respaldo','Respaldo instalado'],['ficha.estrategia','Estrategia vigente'],['ficha.freqPM','Frecuencia última PM'],['ficha.ultInterv','Tipo última intervención'],['ficha.quien','Quién mantiene'],['ficha.fechaFalla','Fecha de la falla'],['ficha.modoFalla','Modo de falla'],['ficha.mecanismo','Mecanismo'],['ficha.deteccion','Detección'],['ficha.efecto','Efecto en la operación'],['ficha.hDet','Horas de detención'],['ficha.hRep','Horas de reparación'],['ficha.repetida','Repetida'],['ficha.catCausa','Categoría causa raíz'],['ficha.causaCat','Causa del catálogo'],['ficha.tipoAccion','Tipo de acción'],['ficha.verif','Eficacia verificada'],['pieza.fractura','Apariencia de fractura'],['niveles','Niveles de porqués'],['pruebas','Pruebas de parada cumplidas'],['completo','Ficha completa']];
@@ -362,7 +419,7 @@ function toCSV(h,priv){const cols=priv?[...COLS,...PRIV]:COLS;const rows=[cols.m
 function count(h,k){const m={};h.forEach(a=>{let v=getP(a,k);(Array.isArray(v)?v:[v]).forEach(x=>{if(x)m[x]=(m[x]||0)+1})});return Object.entries(m).sort((a,b)=>b[1]-a[1])}
 function bars(title,rows,n){if(!rows.length)return '';const max=rows[0][1];return `<div class="card"><h3>${title}</h3>${rows.slice(0,6).map(([k,v])=>`<div class="sbar"><span>${esc(k)}</span><span class="track"><span style="width:${Math.round(v/max*100)}%"></span></span><b>${v}</b></div>`).join('')}<p class="mut">De ${n} casos con este dato.</p></div>`}
 function median(xs){xs=xs.filter(x=>isFinite(x)).sort((a,b)=>a-b);if(!xs.length)return null;const m=xs.length>>1;return xs.length%2?xs[m]:(xs[m-1]+xs[m])/2}
-function stats(h){if(h.length<2)return '<p class="mut">El resumen aparece cuando tengas al menos 2 casos guardados.</p>';
+function stats(todos){const h=todos.filter(a=>!a.ej);if(h.length<2)return '<p class="mut">El resumen aparece cuando tengas al menos 2 casos guardados.</p>';
  const n=k=>h.filter(a=>{const v=getP(a,k);return Array.isArray(v)?v.length:!!v}).length;
  const rep=h.filter(a=>a.ficha?.repetida&&a.ficha.repetida!=='Primera vez').length,nr=n('ficha.repetida');
  const hi=median(h.map(a=>parseFloat(a.ficha?.hInterv))),hd=h.reduce((s,a)=>s+(parseFloat(a.ficha?.hDet)||0),0);
