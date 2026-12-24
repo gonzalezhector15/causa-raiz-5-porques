@@ -58,6 +58,7 @@ input:focus,textarea:focus,select:focus,button:focus-visible{outline:3px solid v
 pre{white-space:pre-wrap;background:var(--pan);border-radius:12px;padding:14px;font:13.5px/1.5 ui-monospace,Menlo,Consolas,monospace;overflow-x:auto}
 .foot{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom));display:flex;justify-content:space-between;gap:8px;z-index:6}
 .foot .btn{flex:1;max-width:340px}
+.foot #home{flex:0 0 auto}
 .hist{display:flex;justify-content:space-between;gap:8px;align-items:center;border-bottom:1px solid var(--line);padding:10px 0}
 footer.lic{max-width:720px;margin:24px auto 0;padding:0 16px;font-size:13px;color:var(--mut)}
 .pill{font-size:12px;padding:2px 8px;border-radius:10px;background:var(--pan);color:var(--mut)}
@@ -77,7 +78,7 @@ fieldset.multi{border:0;padding:0;margin:14px 0 4px}fieldset.multi legend{font-w
 <div id="view"></div>
 <footer class="lic"><p id="copy-line"></p><details><summary>Licencia de uso</summary><p>Uso gratuito, personal o dentro de la empresa del usuario. Prohibido vender, redistribuir versiones modificadas o presentar esta aplicación como obra propia sin autorización escrita del autor. Prototipo en desarrollo: se entrega tal cual, sin garantías. No reemplaza la inspección en terreno, el juicio del especialista ni los procedimientos de seguridad de la planta.</p></details></footer>
 </main>
-<div class="foot"><button class="btn" id="prev">Atrás</button><button class="btn p" id="next">Siguiente</button></div>
+<div class="foot"><button class="btn" id="prev">Atrás</button><button class="btn" id="home" aria-label="Volver al inicio">Inicio</button><button class="btn p" id="next">Siguiente</button></div>
 <script>
 {
 const AUTOR='Ingeniero Héctor González Centeno',VER='v1.3';
@@ -400,6 +401,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
  if(b.dataset.open){const h=ls.get('rca5w.hist')||[];S=norm(Object.assign(blank(),{pieza:null,sis:null},structuredClone(h[+b.dataset.open])));S.ficha=Object.assign(fichaBlank(),S.ficha||{});S.step=0;return go(0)}
  if(b.dataset.rm){if(b.textContent!=='¿Seguro?'){b.textContent='¿Seguro?';return}const h=ls.get('rca5w.hist')||[];h.splice(+b.dataset.rm,1);ls.set('rca5w.hist',h);return render()}
  switch(b.id){
+ case 'home':return go(0);
  case 'prev':return go(S.step-1);
  case 'next':return S.step>=6?reset():go(S.step+1);
  case 'ej':return cargarEjemplo(+$('ejsel').value);
