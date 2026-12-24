@@ -264,7 +264,7 @@ const GUIA=[
  [/reductor|engranaje|correa|cadena|acoplamiento|transmisi/i,'Transmisiones',['¿Cómo está el desgaste en dientes, correa o cadena?','¿Se verificaron alineación, tensión y lubricación?','¿Hubo sobrecargas o partidas frecuentes?']],
  [/perno|apernad|torque|esp[aá]rrago|brida/i,'Uniones apernadas',['¿Qué torque se aplicó y con qué procedimiento?','¿El perno corresponde a la especificación?','¿Se aflojó antes de romperse? ¿Hay vibración?']],
  [/fatiga|fisura|grieta|fractura|rotura/i,'Pieza fatigada o fracturada',['¿Dónde se inició la grieta?','¿Hay concentradores de tensión: cantos, soldaduras, corrosión?','¿Qué cargas cíclicas soporta la pieza?']]];
-function guia(){const t=[S.ficha.clase,S.ficha.componente,S.pieza.fractura,S.f.problema,S.f.sintoma].join(' ');const g=GUIA.filter(x=>x[0].test(t));
+function guia(){const t=[S.ficha.clase,S.ficha.componente,S.pieza.fractura.startsWith('Parece')?S.pieza.fractura:'',S.f.problema,S.f.sintoma].join(' ');const g=GUIA.filter(x=>x[0].test(t));
  return g.map(([,n,q])=>`<div class="card"><h3>Preguntas para ${n.toLowerCase()}</h3><ul>${q.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('')}
 function compMsg(){return compite(S.whys)?'<div class="warn">Hay más de dos causas compitiendo en un mismo punto: conviene un Ishikawa o un RCFA.</div>':''}
 function addNode(padre){const id=Math.max(0,...S.whys.map(w=>w.id))+1;S.whys.push(nodo(id,padre));S.act=id;render();$('i-whys-'+(S.whys.length-1)+'-causa')?.focus()}
